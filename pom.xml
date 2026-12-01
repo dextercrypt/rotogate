@@ -79,7 +79,7 @@
     <dependency>
       <groupId>com.microsoft.azure</groupId>
       <artifactId>msal4j</artifactId>
-      <version>1.26.0</version>
+      <version>1.26.1</version>
       <exclusions>
         <!-- slf4j-api is provided by Jenkins core; don't bundle a second copy. -->
         <exclusion>
