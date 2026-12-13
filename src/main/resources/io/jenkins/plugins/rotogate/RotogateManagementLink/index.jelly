@@ -39,7 +39,7 @@
         </div>
       </l:app-bar>
 
-      <div style="padding:0 24px 24px;">
+      <div style="padding:0 0 24px;">
 
         <!-- ── Status Banner ────────────────────────────────────────────────── -->
         <j:choose>

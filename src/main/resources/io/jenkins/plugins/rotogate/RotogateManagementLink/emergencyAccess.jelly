@@ -9,7 +9,7 @@
 
       <l:app-bar title="Emergency Access"/>
 
-      <div style="padding: 16px 24px; max-width: 680px;">
+      <div style="padding: 16px 0; max-width: 680px;">
 
         <!-- ── What this page covers ─────────────────────────────────── -->
         <div class="jenkins-alert" style="margin-bottom:24px; background:var(--rg-info-bg); border-color:var(--rg-info-border); color:var(--rg-info-fg);">

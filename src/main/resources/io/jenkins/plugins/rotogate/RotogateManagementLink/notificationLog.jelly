@@ -11,7 +11,7 @@
 
       <l:app-bar title="Notification Log"/>
 
-      <div style="padding: 16px 24px; max-width: 960px;">
+      <div style="padding: 16px 0; max-width: 960px;">
 
         <j:if test="${request2.getParameter('cleared') == 'true'}">
           <div class="jenkins-alert jenkins-alert-success" style="margin-bottom: 20px;">

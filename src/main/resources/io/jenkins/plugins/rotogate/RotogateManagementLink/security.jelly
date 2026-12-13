@@ -10,7 +10,7 @@
 
       <l:app-bar title="Security"/>
 
-      <div style="padding: 16px 24px;">
+      <div style="padding: 16px 0;">
 
         <j:set var="cfg" value="${it.rotogateGlobalConfig}"/>
 

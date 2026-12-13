@@ -10,7 +10,7 @@
 
       <l:app-bar title="User Overview"/>
 
-      <div style="padding: 16px;">
+      <div style="padding: 16px 0;">
 
         <j:set var="info" value="${it.accessInfo}"/>
 
