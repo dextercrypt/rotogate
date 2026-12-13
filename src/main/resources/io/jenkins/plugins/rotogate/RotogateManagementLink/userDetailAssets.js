@@ -229,7 +229,18 @@ function udxPermChanged() {
       strip.style.display = '';
       checked.forEach(function(cb) {
         var chip = document.createElement('span'); chip.className = 'udx-selchip';
-        var lbl  = document.createElement('span'); lbl.textContent = cb.getAttribute('data-name') || cb.value;
+        // Qualify with the group so repeated names (Configure/Read/Build exist
+        // under Job, Agent, View...) are told apart in the selected list.
+        var grp  = cb.getAttribute('data-group');
+        var nm   = cb.getAttribute('data-name') || cb.value;
+        var lbl  = document.createElement('span');
+        if (grp) {
+          var gpart = document.createElement('span'); gpart.className = 'udx-selchip__grp'; gpart.textContent = grp + ' ';
+          var npart = document.createElement('span'); npart.textContent = nm;
+          lbl.appendChild(gpart); lbl.appendChild(npart);
+        } else {
+          lbl.textContent = nm;
+        }
         var x    = document.createElement('button'); x.type = 'button'; x.innerHTML = '&#10005;';
         x.onclick = function(){ cb.checked = false; udxPermChanged(); };
         chip.appendChild(lbl); chip.appendChild(x); strip.appendChild(chip);

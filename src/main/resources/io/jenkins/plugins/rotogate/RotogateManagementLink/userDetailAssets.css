@@ -204,6 +204,7 @@
           display: inline-flex; align-items: center; gap: 5px; font-size: 0.75em; font-weight: 500;
           padding: 2px 5px 2px 9px; border-radius: 12px; background: var(--udx-card); color: var(--text-color, var(--text-color)); border: 1px solid var(--udx-accent-line);
         }
+        .udx-selchip__grp { color: var(--udx-muted); font-weight: 600; }
         .udx-selchip button { border: none; background: none; cursor: pointer; color: var(--udx-muted); font-size: 1em; line-height: 1; padding: 0 2px; }
         .udx-selchip button:hover { color: var(--error-color); }
         .udx-pickbox {
