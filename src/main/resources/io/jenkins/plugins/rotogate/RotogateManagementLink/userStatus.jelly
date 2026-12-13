@@ -215,9 +215,7 @@
                               <j:when test="${u.pendingDeletion and !orphanedGroup}">
                                 <!-- Manually marked INDIVIDUAL - allow unmark -->
                                 <button class="us-menu-item us-menu-warn js-us-unmark"
-                                        data-userid="${u.userId}"
-                                        data-crumb-field="${app.crumbRequestField}"
-                                        data-crumb-value="${app.crumb}">
+                                        data-userid="${u.userId}">
                                   <l:icon src="symbol-arrow-undo plugin-ionicons-api" class="icon-sm"/>
                                   Remove Deletion Mark
                                 </button>
@@ -233,18 +231,14 @@
                               <j:otherwise>
                                 <!-- Not marked yet - allow manual mark -->
                                 <button class="us-menu-item us-menu-warn js-us-mark"
-                                        data-userid="${u.userId}"
-                                        data-crumb-field="${app.crumbRequestField}"
-                                        data-crumb-value="${app.crumb}">
+                                        data-userid="${u.userId}">
                                   <l:icon src="symbol-warning plugin-ionicons-api" class="icon-sm"/>
                                   Mark for Deletion
                                 </button>
                               </j:otherwise>
                             </j:choose>
                             <button class="us-menu-item us-menu-danger js-us-delete"
-                                    data-userid="${u.userId}"
-                                    data-crumb-field="${app.crumbRequestField}"
-                                    data-crumb-value="${app.crumb}">
+                                    data-userid="${u.userId}">
                               <l:icon src="symbol-trash plugin-ionicons-api" class="icon-sm"/>
                               Delete Now
                             </button>
@@ -312,8 +306,7 @@
       <form id="usDForm" method="post" action="deleteUser" style="display:none;">
         <input type="hidden" name="userId" id="usDUser"/>
         <input type="hidden" name="from"   value="userStatus"/>
-        <input type="hidden" id="usDCF"/>
-        <input type="hidden" id="usDCV"/>
+        <input type="hidden" id="usDCrumb"/>
       </form>
 
 

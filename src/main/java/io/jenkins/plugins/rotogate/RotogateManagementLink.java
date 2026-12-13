@@ -2679,14 +2679,17 @@ public class RotogateManagementLink extends ManagementLink {
         if (userId != null && !userId.isEmpty()) {
             User user = User.getById(userId, false);
             if (user != null) {
+                // Create the tracking property on demand so any user can be marked - users
+                // that never went through provisioning (e.g. the bootstrap admin) have none.
                 RotogateUserProperty prop = user.getProperty(RotogateUserProperty.class);
-                if (prop != null) {
-                    prop.setPendingDeletion(true);
-                    user.addProperty(prop);
-                    user.save();
-                    LOGGER.info("User marked for deletion by " + currentUserId() + ": " + userId);
-                    RotogateAuditLog.get().logUserMarkedForDeletion(currentUserId(), userId);
+                if (prop == null) {
+                    prop = new RotogateUserProperty(null, null);
                 }
+                prop.setPendingDeletion(true);
+                user.addProperty(prop);
+                user.save();
+                LOGGER.info("User marked for deletion by " + currentUserId() + ": " + userId);
+                RotogateAuditLog.get().logUserMarkedForDeletion(currentUserId(), userId);
             }
         }
         String back = ("userStatus".equals(from)) ? "userStatus" : "staleUsers";

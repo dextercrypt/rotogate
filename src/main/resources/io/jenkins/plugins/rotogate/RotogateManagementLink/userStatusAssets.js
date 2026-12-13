@@ -90,7 +90,7 @@ function usPostDeletionForm(action, btn) {
   }
   f.appendChild(hidden('userId', btn.dataset.userid));
   f.appendChild(hidden('from', 'userStatus'));
-  f.appendChild(hidden(btn.dataset.crumbField, btn.dataset.crumbValue));
+  f.appendChild(hidden(document.head.dataset.crumbHeader, document.head.dataset.crumbValue));
   document.body.appendChild(f); f.submit();
 }
 
@@ -103,10 +103,8 @@ function usDelete(btn) {
   document.getElementById('usDName').textContent  = uid;
   document.getElementById('usDHint').textContent  = uid;
   document.getElementById('usDUser').value        = uid;
-  document.getElementById('usDCF').name           = btn.dataset.crumbField;
-  document.getElementById('usDCF').value          = btn.dataset.crumbField;
-  document.getElementById('usDCV').name           = btn.dataset.crumbField;
-  document.getElementById('usDCV').value          = btn.dataset.crumbValue;
+  document.getElementById('usDCrumb').name        = document.head.dataset.crumbHeader;
+  document.getElementById('usDCrumb').value       = document.head.dataset.crumbValue;
   document.getElementById('usDInput').value       = '';
   document.getElementById('usDBtn').disabled      = true;
   var modal = document.getElementById('usDModal');
