@@ -35,12 +35,13 @@
             </div>
 
             <!-- Search bar -->
-            <div style="padding: 10px 20px; border-bottom: 1px solid var(--rg-card-border); background: var(--rg-neutral-bg); display: flex; align-items: center; gap: 10px;">
-              <l:icon src="symbol-search plugin-ionicons-api" class="icon-sm"/>
-              <input type="text" id="userFilter" placeholder="Search by username or full name…"
-                     class="jenkins-input" style="flex: 1; box-sizing: border-box;"/>
-              <button type="button" id="clearFilter"
-                      style="display:none;background:none;border:none;cursor:pointer;color:var(--text-color-secondary);font-size:1.1em;padding:0 4px;" title="Clear">&#x2715;</button>
+            <div style="padding: 10px 20px; border-bottom: 1px solid var(--rg-card-border); background: var(--rg-neutral-bg);">
+              <div class="rg-search-box">
+                <l:icon src="symbol-search plugin-ionicons-api" class="icon-sm"/>
+                <input type="text" id="userFilter" placeholder="Search by username or full name…"/>
+                <button type="button" id="clearFilter"
+                        style="display:none;background:none;border:none;cursor:pointer;color:var(--text-color-secondary);font-size:1.1em;padding:0 4px;" title="Clear">&#x2715;</button>
+              </div>
             </div>
 
             <!-- Column header -->
