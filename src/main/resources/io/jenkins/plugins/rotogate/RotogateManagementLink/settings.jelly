@@ -120,19 +120,8 @@
                     Automatically delete stale users on a schedule. Respects protected users list.
                   </div>
                 </div>
-                <label class="rg-toggle-wrap">
-                  <j:choose>
-                    <j:when test="${cfg.cleanupEnabled}">
-                      <input type="checkbox" name="cleanupEnabled" id="cleanupEnabled" class="rg-toggle-chk" checked="checked"/>
-                    </j:when>
-                    <j:otherwise>
-                      <input type="checkbox" name="cleanupEnabled" id="cleanupEnabled" class="rg-toggle-chk"/>
-                    </j:otherwise>
-                  </j:choose>
-                  <div class="rg-toggle-track" id="cleanupTrack">
-                    <div class="rg-toggle-thumb"></div>
-                  </div>
-                </label>
+                <f:toggleSwitch name="cleanupEnabled" id="cleanupEnabled"
+                                checked="${cfg.cleanupEnabled}" invertLabel="true"/>
               </div>
 
               <!-- Fields - greyed out when cleanup disabled -->
@@ -146,19 +135,7 @@
                       When enabled, cleanup logs what it would delete but does not actually delete. Safe to enable first.
                     </div>
                   </div>
-                  <label class="rg-toggle-wrap">
-                    <j:choose>
-                      <j:when test="${cfg.cleanupDryRun}">
-                        <input type="checkbox" name="cleanupDryRun" class="rg-toggle-chk" checked="checked"/>
-                      </j:when>
-                      <j:otherwise>
-                        <input type="checkbox" name="cleanupDryRun" class="rg-toggle-chk"/>
-                      </j:otherwise>
-                    </j:choose>
-                    <div class="rg-toggle-track">
-                      <div class="rg-toggle-thumb"></div>
-                    </div>
-                  </label>
+                  <f:toggleSwitch name="cleanupDryRun" checked="${cfg.cleanupDryRun}" invertLabel="true"/>
                 </div>
 
                 <!-- Cron schedule -->
@@ -207,18 +184,8 @@
                   Flag scoped assignments that haven't been reviewed in a while.
                   A weekly email digest is sent listing overdue grants so admins can confirm or revoke them.
                 </div>
-                <label class="rg-toggle-wrap" style="gap: 10px;">
-                  <j:choose>
-                    <j:when test="${cfg.accessReviewEnabled}">
-                      <input type="checkbox" name="accessReviewEnabled" id="accessReviewEnabled" class="rg-toggle-chk" checked="checked"/>
-                    </j:when>
-                    <j:otherwise>
-                      <input type="checkbox" name="accessReviewEnabled" id="accessReviewEnabled" class="rg-toggle-chk"/>
-                    </j:otherwise>
-                  </j:choose>
-                  <span class="rg-toggle-track"><span class="rg-toggle-thumb"></span></span>
-                  <span style="font-size: 0.88em; font-weight: 500;">Enable access review</span>
-                </label>
+                <f:toggleSwitch name="accessReviewEnabled" id="accessReviewEnabled"
+                                title="Enable access review" checked="${cfg.accessReviewEnabled}"/>
               </div>
               <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                 <label style="flex: 1; min-width: 200px;">
@@ -263,18 +230,9 @@
                 </div>
               </j:if>
 
-              <label class="rg-toggle-wrap" style="gap: 10px;">
-                <j:choose>
-                  <j:when test="${cfg.sosEnabled}">
-                    <input type="checkbox" name="sosEnabled" id="sosEnabled" class="rg-toggle-chk" checked="checked"/>
-                  </j:when>
-                  <j:otherwise>
-                    <input type="checkbox" name="sosEnabled" id="sosEnabled" class="rg-toggle-chk"/>
-                  </j:otherwise>
-                </j:choose>
-                <span class="rg-toggle-track"><span class="rg-toggle-thumb"></span></span>
-                <span style="font-size: 0.88em; font-weight: 500;">Honour the SOS trigger file (arm recovery when present)</span>
-              </label>
+              <f:toggleSwitch name="sosEnabled" id="sosEnabled"
+                              title="Honour the SOS trigger file (arm recovery when present)"
+                              checked="${cfg.sosEnabled}"/>
             </div>
           </div>
 
@@ -325,18 +283,9 @@
                 highest priority first. Times use the server's local timezone.
               </div>
 
-              <label class="rg-toggle-wrap" style="gap: 10px; margin-bottom: 16px;">
-                <j:choose>
-                  <j:when test="${cfg.scheduledAnnouncementsEnabled}">
-                    <input type="checkbox" name="scheduledAnnouncementsEnabled" class="rg-toggle-chk" checked="checked"/>
-                  </j:when>
-                  <j:otherwise>
-                    <input type="checkbox" name="scheduledAnnouncementsEnabled" class="rg-toggle-chk"/>
-                  </j:otherwise>
-                </j:choose>
-                <span class="rg-toggle-track"><span class="rg-toggle-thumb"></span></span>
-                <span style="font-size: 0.88em; font-weight: 500;">Show scheduled announcements</span>
-              </label>
+              <f:toggleSwitch name="scheduledAnnouncementsEnabled" style="margin-bottom: 16px;"
+                              title="Show scheduled announcements"
+                              checked="${cfg.scheduledAnnouncementsEnabled}"/>
 
               <input type="hidden" name="scheduledAnnouncementsJson" id="rgSchedJson" value="${cfg.scheduledAnnouncementsJson}"/>
               <div id="rgSchedList"></div>

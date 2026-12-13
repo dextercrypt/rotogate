@@ -79,10 +79,8 @@ function rgToggleSection(checkboxId, sectionId) {
 function rgToggleCustomLogo(checkbox) {
   var field = document.getElementById('rgCustomLogoField');
   var input = document.getElementById('rgLogoUrlInput');
-  if (checkbox.checked) {
-    field.style.display = 'block';
-  } else {
-    field.style.display = 'none';
+  field.classList.toggle('jenkins-hidden', !checkbox.checked);
+  if (!checkbox.checked) {
     input.value = '';
   }
 }
@@ -180,13 +178,16 @@ function rgInitNotifications() {
     });
   });
 
-  document.querySelectorAll('.js-rg-webhook-toggle').forEach(function(cb) {
-    cb.addEventListener('change', function() { rgToggleWebhook(this.id, this.dataset.config); });
-  });
+  [['smtpEnabled', 'smtpConfig'], ['slackEnabled', 'slackConfig'], ['teamsEnabled', 'teamsConfig']]
+    .forEach(function(pair) {
+      var cb = document.getElementById(pair[0]);
+      if (cb) cb.addEventListener('change', function() { rgToggleWebhook(pair[0], pair[1]); });
+    });
 
-  document.querySelectorAll('.js-rg-section-toggle').forEach(function(cb) {
-    cb.addEventListener('change', function() { rgToggleSection(this.id, this.dataset.section); });
-  });
+  var staleToggle = document.getElementById('staleWarningEnabled');
+  if (staleToggle) {
+    staleToggle.addEventListener('change', function() { rgToggleSection('staleWarningEnabled', 'staleWarningConfig'); });
+  }
 
   document.querySelectorAll('.js-rg-no-wheel').forEach(function(el) {
     el.addEventListener('wheel', function() { this.blur(); });
