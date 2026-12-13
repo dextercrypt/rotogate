@@ -9,44 +9,24 @@
 (function () {
   function init() {
 
-    function applyState(row, on) {
-      var track = row.querySelector('.rg-track');
-      var thumb = row.querySelector('.rg-thumb');
-      var label = row.querySelector('.rg-tlabel');
-      row.dataset.protected = on ? 'true' : 'false';
-      if (on) {
-        row.style.background = 'var(--rg-info-bg)';
-        row.classList.add('rg-user-row--on');
-        track.style.background = 'var(--blue)';
-        thumb.style.left = '22px';
-        label.textContent = 'Protected';
-        label.style.color = 'var(--blue)';
-      } else {
-        row.style.background = '';
-        row.classList.remove('rg-user-row--on');
-        track.style.background = 'var(--rg-card-border)';
-        thumb.style.left = '2px';
-        label.textContent = 'Protected';
-        label.style.color = 'transparent';
-      }
-    }
-
-    document.querySelectorAll('.rg-user-row').forEach(function (row) {
-      row.addEventListener('click', function (e) {
-        e.preventDefault(); // stop label from natively re-toggling the checkbox
-        var chk = row.querySelector('.rg-chk');
-        chk.checked = !chk.checked;
-        applyState(row, chk.checked);
+    document.querySelectorAll('#userList input[name="protectedUsers"]').forEach(function (chk) {
+      chk.addEventListener('change', function () {
+        var row = chk.closest('.rg-user-row');
+        if (row) {
+          row.classList.toggle('rg-user-row--on', chk.checked);
+          row.dataset.protected = chk.checked ? 'true' : 'false';
+        }
         refreshBadge();
         document.getElementById('changeIndicator').style.display = '';
       });
     });
 
     function refreshBadge() {
-      var checked = document.querySelectorAll('.rg-chk:checked').length;
-      var total   = document.querySelectorAll('.rg-chk').length;
+      var all     = document.querySelectorAll('#userList input[name="protectedUsers"]');
+      var checked = 0;
+      all.forEach(function (c) { if (c.checked) checked++; });
       var el = document.getElementById('protectedBadge');
-      if (el) el.textContent = checked + ' of ' + total + ' protected';
+      if (el) el.textContent = checked + ' of ' + all.length + ' protected';
     }
 
     window.rgFilterUsers = function (query) {

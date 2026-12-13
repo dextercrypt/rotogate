@@ -57,184 +57,75 @@
                 <j:set var="isGroupManaged" value="${it.isActiveGroupUser(u.userId)}"/>
                 <j:choose>
                   <j:when test="${isGroupManaged}">
-                    <!-- Group-managed user - toggle disabled, show badge instead -->
-                    <div data-uid="${u.userId}" data-name="${u.fullName}"
-                         class="rg-user-row"
-                         style="display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--rg-card-border);opacity:0.7;cursor:default;">
-                      <div class="rg-avatar" style="background:var(--rg-neutral-bg);color:var(--text-color-secondary);">
-                        ${u.userId.substring(0,1).toUpperCase()}
-                      </div>
-                      <div style="flex:1;min-width:0;">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-                          <span style="font-weight:600;font-size:0.92em;">${u.userId}</span>
-                          <j:if test="${u.fullName != u.userId}">
-                            <span style="color:var(--text-color-secondary);font-size:0.85em;">${u.fullName}</span>
-                          </j:if>
+                    <!-- Group-managed user - cannot be toggled here -->
+                    <div data-uid="${u.userId}" data-name="${u.fullName}" class="rg-user-row rg-user-row--disabled">
+                      <div class="rg-avatar">${u.userId.substring(0,1).toUpperCase()}</div>
+                      <div class="rg-user-meta">
+                        <div class="rg-user-name">
+                          <span class="rg-user-id">${u.userId}</span>
+                          <j:if test="${u.fullName != u.userId}"><span class="rg-user-full">${u.fullName}</span></j:if>
                         </div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                          <span style="background:var(--rg-info-bg);color:var(--blue);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">Entra</span>
-                          <span style="background:var(--rg-warning-bg);color:var(--rg-warning-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">Group managed</span>
+                        <div class="rg-user-tags">
+                          <span class="rg-tag rg-tag--info">Entra</span>
+                          <span class="rg-tag rg-tag--warning">Group managed</span>
                         </div>
                       </div>
-                      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:120px;justify-content:flex-end;">
-                        <span style="font-size:0.75em;color:var(--text-color-secondary);font-style:italic;">Managed by group</span>
-                      </div>
+                      <div class="rg-user-action"><span class="rg-user-note">Managed by group</span></div>
                     </div>
                   </j:when>
                   <j:when test="${u.pendingDeletion}">
                     <!-- Pending deletion - cannot be protected -->
                     <j:set var="isOrphanedGroup" value="${u.provisioningSource == 'VIA_ENTRA_GROUP'}"/>
-                    <div data-uid="${u.userId}" data-name="${u.fullName}"
-                         class="rg-user-row"
-                         style="display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--rg-card-border);cursor:not-allowed;"
+                    <div data-uid="${u.userId}" data-name="${u.fullName}" class="rg-user-row rg-user-row--blocked"
                          title="${isOrphanedGroup ? 'This account was removed from its Azure group and cannot be protected. Re-add the user to the group in Azure to restore access.' : 'Remove the pending deletion mark on the User Status page first, then protect this account.'}">
-                      <div class="rg-avatar" style="background:var(--rg-danger-bg);color:var(--rg-danger-fg);">
-                        ${u.userId.substring(0,1).toUpperCase()}
-                      </div>
-                      <div style="flex:1;min-width:0;">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-                          <span style="font-weight:600;font-size:0.92em;">${u.userId}</span>
-                          <j:if test="${u.fullName != u.userId}">
-                            <span style="color:var(--text-color-secondary);font-size:0.85em;">${u.fullName}</span>
-                          </j:if>
+                      <div class="rg-avatar rg-avatar--danger">${u.userId.substring(0,1).toUpperCase()}</div>
+                      <div class="rg-user-meta">
+                        <div class="rg-user-name">
+                          <span class="rg-user-id">${u.userId}</span>
+                          <j:if test="${u.fullName != u.userId}"><span class="rg-user-full">${u.fullName}</span></j:if>
                         </div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                          <j:choose>
-                            <j:when test="${u.userType != 'Native'}">
-                              <span style="background:var(--rg-info-bg);color:var(--blue);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">${u.userType}</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span style="background:var(--rg-neutral-bg);color:var(--text-color-secondary);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">Native</span>
-                            </j:otherwise>
-                          </j:choose>
-                          <span style="background:var(--rg-danger-bg);color:var(--rg-danger-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">Pending deletion</span>
+                        <div class="rg-user-tags">
+                          <span class="rg-tag ${u.userType != 'Native' ? 'rg-tag--info' : 'rg-tag--neutral'}">${u.userType}</span>
+                          <span class="rg-tag rg-tag--danger">Pending deletion</span>
                         </div>
                       </div>
-                      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:120px;justify-content:flex-end;">
+                      <div class="rg-user-action">
                         <j:choose>
-                          <j:when test="${isOrphanedGroup}">
-                            <span style="font-size:0.75em;color:var(--error-color);font-weight:600;">Provisioned via group - cannot protect</span>
-                          </j:when>
-                          <j:otherwise>
-                            <span style="font-size:0.75em;color:var(--error-color);font-style:italic;">Unmark first</span>
-                          </j:otherwise>
+                          <j:when test="${isOrphanedGroup}"><span class="rg-user-note--error">Provisioned via group - cannot protect</span></j:when>
+                          <j:otherwise><span class="rg-user-note--error-italic">Unmark first</span></j:otherwise>
                         </j:choose>
                       </div>
                     </div>
                   </j:when>
-                  <j:when test="${isProtected}">
-                    <label data-uid="${u.userId}" data-name="${u.fullName}" data-protected="true"
-                           class="rg-user-row rg-user-row--on"
-                           style="display:flex;align-items:center;gap:14px;padding:11px 20px;cursor:pointer;border-bottom:1px solid var(--rg-card-border);transition:background 0.12s;background:var(--rg-info-bg);">
-                      <input type="checkbox" name="protectedUsers" value="${u.userId}" checked="checked" class="rg-chk" style="display:none;"/>
-                      <div class="rg-avatar rg-avatar--entra" style="background:${u.userType == 'Entra' ? 'var(--rg-info-bg)' : 'var(--rg-neutral-bg)'};color:${u.userType == 'Entra' ? 'var(--blue)' : 'var(--text-color-secondary)'};">
-                        ${u.userId.substring(0,1).toUpperCase()}
-                      </div>
-                      <div style="flex:1;min-width:0;">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-                          <span style="font-weight:600;font-size:0.92em;">${u.userId}</span>
-                          <j:if test="${u.fullName != u.userId}">
-                            <span style="color:var(--text-color-secondary);font-size:0.85em;">${u.fullName}</span>
-                          </j:if>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                          <j:choose>
-                            <j:when test="${u.userType != 'Native'}">
-                              <span style="background:var(--rg-info-bg);color:var(--blue);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">${u.userType}</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span style="background:var(--rg-neutral-bg);color:var(--text-color-secondary);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">Native</span>
-                            </j:otherwise>
-                          </j:choose>
-                          <j:choose>
-                            <j:when test="${u.status == 'Active'}">
-                              <span style="background:var(--rg-success-bg);color:var(--rg-success-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;">Active</span>
-                            </j:when>
-                            <j:when test="${u.status == 'Active via Jobs'}">
-                              <span style="background:var(--rg-warning-bg);color:var(--rg-warning-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;">Active via Jobs</span>
-                            </j:when>
-                            <j:when test="${u.status == 'Inactive'}">
-                              <span style="background:var(--rg-danger-bg);color:var(--rg-danger-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;">Inactive</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span style="background:var(--rg-card-border);color:var(--text-color-secondary);padding:1px 8px;border-radius:10px;font-size:0.73em;">Never Active</span>
-                            </j:otherwise>
-                          </j:choose>
-                          <j:choose>
-                            <j:when test="${u.neverLoggedIn}">
-                              <span style="color:var(--text-color-secondary);font-size:0.75em;">Never logged in</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span class="rg-reltime" data-iso="${u.lastLoginAt}" style="color:var(--text-color-secondary);font-size:0.75em;" title="${u.lastLoginAt}">${u.lastLoginAt}</span>
-                            </j:otherwise>
-                          </j:choose>
-                        </div>
-                      </div>
-                      <!-- Toggle - ON -->
-                      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:120px;justify-content:flex-end;">
-                        <span class="rg-tlabel" style="font-size:0.78em;font-weight:600;color:var(--blue);min-width:54px;text-align:right;">Protected</span>
-                        <div class="rg-track rg-track--on" style="width:42px;height:22px;border-radius:11px;position:relative;transition:background 0.2s;flex-shrink:0;background:var(--blue);">
-                          <div class="rg-thumb" style="width:18px;height:18px;background:var(--rg-card-bg);border-radius:50%;position:absolute;top:2px;left:22px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.25);"></div>
-                        </div>
-                      </div>
-                    </label>
-                  </j:when>
                   <j:otherwise>
-                    <label data-uid="${u.userId}" data-name="${u.fullName}" data-protected="false"
-                           class="rg-user-row"
-                           style="display:flex;align-items:center;gap:14px;padding:11px 20px;cursor:pointer;border-bottom:1px solid var(--rg-card-border);transition:background 0.12s;">
-                      <input type="checkbox" name="protectedUsers" value="${u.userId}" class="rg-chk" style="display:none;"/>
-                      <div class="rg-avatar" style="background:${u.userType == 'Entra' ? 'var(--rg-info-bg)' : 'var(--rg-neutral-bg)'};color:${u.userType == 'Entra' ? 'var(--blue)' : 'var(--text-color-secondary)'};">
-                        ${u.userId.substring(0,1).toUpperCase()}
-                      </div>
-                      <div style="flex:1;min-width:0;">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-                          <span style="font-weight:600;font-size:0.92em;">${u.userId}</span>
-                          <j:if test="${u.fullName != u.userId}">
-                            <span style="color:var(--text-color-secondary);font-size:0.85em;">${u.fullName}</span>
-                          </j:if>
+                    <!-- Toggle row (protected or not) -->
+                    <div data-uid="${u.userId}" data-name="${u.fullName}" data-protected="${isProtected}"
+                         class="rg-user-row rg-user-row--toggle ${isProtected ? 'rg-user-row--on' : ''}">
+                      <div class="rg-avatar ${u.userType == 'Entra' ? 'rg-avatar--entra' : ''}">${u.userId.substring(0,1).toUpperCase()}</div>
+                      <div class="rg-user-meta">
+                        <div class="rg-user-name">
+                          <span class="rg-user-id">${u.userId}</span>
+                          <j:if test="${u.fullName != u.userId}"><span class="rg-user-full">${u.fullName}</span></j:if>
                         </div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <div class="rg-user-tags">
+                          <span class="rg-tag ${u.userType != 'Native' ? 'rg-tag--info' : 'rg-tag--neutral'}">${u.userType}</span>
                           <j:choose>
-                            <j:when test="${u.userType != 'Native'}">
-                              <span style="background:var(--rg-info-bg);color:var(--blue);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">${u.userType}</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span style="background:var(--rg-neutral-bg);color:var(--text-color-secondary);padding:1px 8px;border-radius:10px;font-size:0.73em;font-weight:600;">Native</span>
-                            </j:otherwise>
+                            <j:when test="${u.status == 'Active'}"><span class="rg-tag rg-tag--success">Active</span></j:when>
+                            <j:when test="${u.status == 'Active via Jobs'}"><span class="rg-tag rg-tag--warning">Active via Jobs</span></j:when>
+                            <j:when test="${u.status == 'Inactive'}"><span class="rg-tag rg-tag--danger">Inactive</span></j:when>
+                            <j:otherwise><span class="rg-tag rg-tag--never">Never Active</span></j:otherwise>
                           </j:choose>
                           <j:choose>
-                            <j:when test="${u.status == 'Active'}">
-                              <span style="background:var(--rg-success-bg);color:var(--rg-success-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;">Active</span>
-                            </j:when>
-                            <j:when test="${u.status == 'Active via Jobs'}">
-                              <span style="background:var(--rg-warning-bg);color:var(--rg-warning-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;">Active via Jobs</span>
-                            </j:when>
-                            <j:when test="${u.status == 'Inactive'}">
-                              <span style="background:var(--rg-danger-bg);color:var(--rg-danger-fg);padding:1px 8px;border-radius:10px;font-size:0.73em;">Inactive</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span style="background:var(--rg-card-border);color:var(--text-color-secondary);padding:1px 8px;border-radius:10px;font-size:0.73em;">Never Active</span>
-                            </j:otherwise>
-                          </j:choose>
-                          <j:choose>
-                            <j:when test="${u.neverLoggedIn}">
-                              <span style="color:var(--text-color-secondary);font-size:0.75em;">Never logged in</span>
-                            </j:when>
-                            <j:otherwise>
-                              <span class="rg-reltime" data-iso="${u.lastLoginAt}" style="color:var(--text-color-secondary);font-size:0.75em;" title="${u.lastLoginAt}">${u.lastLoginAt}</span>
-                            </j:otherwise>
+                            <j:when test="${u.neverLoggedIn}"><span class="rg-tag--plain">Never logged in</span></j:when>
+                            <j:otherwise><span class="rg-reltime rg-tag--plain" data-iso="${u.lastLoginAt}" title="${u.lastLoginAt}">${u.lastLoginAt}</span></j:otherwise>
                           </j:choose>
                         </div>
                       </div>
-                      <!-- Toggle - OFF -->
-                      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:120px;justify-content:flex-end;">
-                        <span class="rg-tlabel" style="font-size:0.78em;font-weight:600;color:transparent;min-width:54px;text-align:right;">Protected</span>
-                        <div class="rg-track" style="width:42px;height:22px;border-radius:11px;position:relative;transition:background 0.2s;flex-shrink:0;background:var(--rg-card-border);">
-                          <div class="rg-thumb" style="width:18px;height:18px;background:var(--rg-card-bg);border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.25);"></div>
-                        </div>
+                      <div class="rg-user-action">
+                        <f:checkbox name="protectedUsers" value="${u.userId}" checked="${isProtected}"
+                                    tooltip="Protect this user from automated cleanup and manual deletion"/>
                       </div>
-                    </label>
+                    </div>
                   </j:otherwise>
                 </j:choose>
               </j:forEach>

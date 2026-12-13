@@ -7,6 +7,38 @@
   width:38px; height:38px; border-radius:50%; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
   font-weight:700; font-size:0.9em; text-transform:uppercase;
+  background:var(--rg-neutral-bg); color:var(--text-color-secondary);
 }
-.rg-user-row:hover { background: var(--rg-neutral-bg) !important; }
-.rg-user-row--on:hover { background: var(--rg-info-bg) !important; }
+.rg-avatar--entra  { background:var(--rg-info-bg);   color:var(--blue); }
+.rg-avatar--danger { background:var(--rg-danger-bg);  color:var(--rg-danger-fg); }
+
+.rg-user-row {
+  display:flex; align-items:center; gap:14px;
+  padding:11px 20px; border-bottom:1px solid var(--rg-card-border);
+}
+.rg-user-row--toggle    { cursor:pointer; transition:background 0.12s; }
+.rg-user-row--on        { background: var(--rg-info-bg); }
+.rg-user-row--disabled  { opacity:0.7; cursor:default; }
+.rg-user-row--blocked   { cursor:not-allowed; }
+.rg-user-row--toggle:hover { background: var(--rg-neutral-bg); }
+.rg-user-row--on:hover     { background: var(--rg-info-bg); }
+
+.rg-user-meta  { flex:1; min-width:0; }
+.rg-user-name  { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:3px; }
+.rg-user-id    { font-weight:600; font-size:0.92em; }
+.rg-user-full  { color:var(--text-color-secondary); font-size:0.85em; }
+.rg-user-tags  { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+
+.rg-tag { padding:1px 8px; border-radius:10px; font-size:0.73em; font-weight:600; }
+.rg-tag--info    { background:var(--rg-info-bg);    color:var(--blue); }
+.rg-tag--neutral { background:var(--rg-neutral-bg); color:var(--text-color-secondary); }
+.rg-tag--success { background:var(--rg-success-bg); color:var(--rg-success-fg); font-weight:400; }
+.rg-tag--warning { background:var(--rg-warning-bg); color:var(--rg-warning-fg); font-weight:400; }
+.rg-tag--danger  { background:var(--rg-danger-bg);  color:var(--rg-danger-fg); }
+.rg-tag--never   { background:var(--rg-card-border); color:var(--text-color-secondary); font-weight:400; }
+.rg-tag--plain   { color:var(--text-color-secondary); font-size:0.75em; }
+
+.rg-user-action { display:flex; align-items:center; gap:8px; flex-shrink:0; min-width:120px; justify-content:flex-end; }
+.rg-user-note        { font-size:0.75em; color:var(--text-color-secondary); font-style:italic; }
+.rg-user-note--error { font-size:0.75em; color:var(--error-color); font-weight:600; font-style:normal; }
+.rg-user-note--error-italic { font-size:0.75em; color:var(--error-color); font-style:italic; }
