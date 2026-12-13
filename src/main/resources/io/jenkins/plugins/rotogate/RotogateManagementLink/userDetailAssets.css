@@ -288,3 +288,12 @@
           40%  { filter:blur(0); }
           100% { opacity:0; transform:translate(var(--genie-dx,0px),var(--genie-dy,0px)) scale(0.08); filter:blur(3px); }
         }
+
+/* Scope picker multi-select checkbox indicator */
+.udx-mcheck {
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
+  border: 1.5px solid var(--rg-card-border);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--rg-card-bg); transition: background 0.12s, border-color 0.12s;
+}
+.udx-mcheck--on { background: var(--blue); border-color: var(--blue); }

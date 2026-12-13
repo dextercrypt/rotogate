@@ -26,7 +26,7 @@
       <div id="udxBootstrap" style="display:none;"
            data-global-admin="${userIsGlobalAdmin}"
            data-suggest-base="${rootURL}/manage/rotogate-management/suggestApprovers"
-           data-scope-items="${it.allScopeNamesJson}"></div>
+           data-scope-suggest-base="${rootURL}/manage/rotogate-management/suggestScopeItems"></div>
 
       <!-- Breadcrumb -->
       <l:app-bar title="${header != null ? header.sid : 'User'}"/>
@@ -427,17 +427,19 @@
                     </div>
                     <div id="udxItemInput" style="display:none;margin-top:12px;">
                       <input id="udxScopeValue" type="hidden" value=""/>
+                      <!-- One hidden scope input per selected item is injected here (add mode). -->
+                      <span id="udxScopeInputs"></span>
                       <div style="display:flex;align-items:center;gap:8px;max-width:480px;">
                         <button type="button" id="udxScopeBtn" class="udx-scopebtn">
                           <span style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
                             <span id="udxScopeIcon" style="flex-shrink:0;display:inline-flex;"><l:icon src="symbol-folder plugin-ionicons-api" class="icon-sm"/></span>
-                            <span id="udxScopeLbl" class="udx-scopebtn__ph">Select a job or folder…</span>
+                            <span id="udxScopeLbl" class="udx-scopebtn__ph">Select jobs or folders…</span>
                           </span>
                           <l:icon src="symbol-chevron-down plugin-ionicons-api" class="icon-xs"/>
                         </button>
                         <button type="button" id="udxScopeClear" class="udx-scopeclear" title="Clear selection" style="display:none;">&#x2715;</button>
                       </div>
-                      <div class="udx-hint">Parent folders automatically receive Read access.</div>
+                      <div class="udx-hint">Grant the same role to several items at once. Parent folders automatically receive Read access.</div>
                     </div>
                     <input id="udxScopeGlobal" type="hidden" name="scope" value=""/>
                   </div>
