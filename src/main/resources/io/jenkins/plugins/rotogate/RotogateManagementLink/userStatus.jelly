@@ -139,18 +139,17 @@
                       <j:otherwise>
                         <div class="us-login">
                           <span class="us-login-time">${u.relativeLastLoginAt}</span>
-                          <span class="us-tipwrap">
-                            <span class="us-tipicon">i</span>
-                            <span class="us-tipbox">
-                              <strong>${u.formattedLastLoginAt}</strong>
-                              <j:if test="${u.entraUpn != null and u.entraUpn != ''}"><br/>${u.entraUpn}</j:if>
-                              <j:if test="${u.latestEvent != null}">
-                                <br/>${u.latestEvent.browser} · ${u.latestEvent.os}
-                                <br/>${u.latestEvent.ipAddress}
-                                <br/>via ${u.latestEvent.method}
-                              </j:if>
-                            </span>
-                          </span>
+                          <j:set var="loginTooltip">
+                            <strong>${u.formattedLastLoginAt}</strong>
+                            <j:if test="${u.entraUpn != null and u.entraUpn != ''}"><br/>${u.entraUpn}</j:if>
+                            <j:if test="${u.latestEvent != null}">
+                              <br/>${u.latestEvent.browser} · ${u.latestEvent.os}
+                              <br/>${u.latestEvent.ipAddress}
+                              <br/>via ${u.latestEvent.method}
+                            </j:if>
+                          </j:set>
+                          <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
+                                  class="icon-sm jenkins-!-text-color-secondary" htmlTooltip="${loginTooltip}"/>
                         </div>
                         <j:if test="${!u.neverTriggered}">
                           <div class="us-muted us-small">&#9654; ${u.relativeLastJobTriggeredAt}</div>

@@ -186,23 +186,6 @@ function usInit() {
     document.getElementById('usPDModal').style.display = 'flex';
   }
 
-  // Tooltip positioning
-  document.querySelectorAll('.us-tipwrap').forEach(function(wrap) {
-    var icon = wrap.querySelector('.us-tipicon');
-    var box  = wrap.querySelector('.us-tipbox');
-    wrap.addEventListener('mouseenter', function() {
-      box.style.display = 'block';
-      var r  = icon.getBoundingClientRect();
-      var bw = box.offsetWidth;
-      var left = r.left - 10;
-      if (left + bw > window.innerWidth - 8) left = window.innerWidth - bw - 8;
-      if (left < 4) left = 4;
-      box.style.top  = (r.bottom + 6) + 'px';
-      box.style.left = left + 'px';
-    });
-    wrap.addEventListener('mouseleave', function() { box.style.display = 'none'; });
-  });
-
   // Summary counts
   var rows = document.querySelectorAll('#usTbody .us-row');
   var tot = rows.length, act = 0, ina = 0, entra = 0, stale = 0;

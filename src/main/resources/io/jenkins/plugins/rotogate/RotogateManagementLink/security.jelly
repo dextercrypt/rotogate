@@ -7,7 +7,6 @@
     </l:side-panel>
     <l:main-panel>
       <st:adjunct includes="io.jenkins.plugins.rotogate.rg.rgPaginate"/>
-      <st:adjunct includes="io.jenkins.plugins.rotogate.RotogateManagementLink.securityAssets"/>
 
       <l:app-bar title="Security"/>
 
@@ -140,10 +139,9 @@
                       <td>
                         <span style="display:inline-flex;align-items:center;gap:4px;">
                           <span>${f.event.relativeTimestamp}</span>
-                          <span class="rg-info-wrap">
-                            <span class="rg-info-btn">i</span>
-                            <span class="rg-info-tip">${f.event.formattedTimestamp}</span>
-                          </span>
+                          <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
+                                  class="icon-sm jenkins-!-text-color-secondary"
+                                  htmlTooltip="${f.event.formattedTimestamp}"/>
                         </span>
                       </td>
                       <td><strong>${f.userId}</strong></td>
