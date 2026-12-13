@@ -6,7 +6,6 @@
  * only the load-time setup runs inside the DOMContentLoaded guard (adjuncts load in <head>).
  */
 var _ft = 'all', _fs = 'all';
-var _openMenu = null;
 
 // ── Filter ──────────────────────────────────────────────────────────
 function usFilter() {
@@ -39,36 +38,10 @@ function usSetFilter(fg, fv, btn) {
   usFilter();
 }
 
-// ── Row click → detail ───────────────────────────────────────────────
+// ── Row click → detail (ignore the actions cell / open dropdown) ─────
 function usOpen(e, uid) {
-  if (e.target.closest('.us-kebab-wrap')) return;
+  if (e.target.closest('.js-us-stop') || e.target.closest('.jenkins-dropdown')) return;
   window.location.href = 'userOverview?userId=' + encodeURIComponent(uid);
-}
-
-// ── Kebab menu ───────────────────────────────────────────────────────
-function usToggleMenu(e, btn) {
-  e.stopPropagation();
-  var menu = btn.nextElementSibling;
-  var isOpen = menu.classList.contains('us-open');
-  usCloseMenus();
-  if (!isOpen) {
-    var rect = btn.getBoundingClientRect();
-    menu.style.top  = (rect.bottom + 4) + 'px';
-    menu.style.left = '0px'; // temp show to measure
-    menu.classList.add('us-open');
-    btn.classList.add('us-open');
-    var mw = menu.offsetWidth;
-    var left = rect.right - mw;
-    if (left < 4) left = 4;
-    menu.style.left = left + 'px';
-    _openMenu = menu;
-  }
-}
-
-function usCloseMenus() {
-  document.querySelectorAll('.us-menu.us-open').forEach(function(m) { m.classList.remove('us-open'); });
-  document.querySelectorAll('.us-kebab-btn.us-open').forEach(function(b) { b.classList.remove('us-open'); });
-  _openMenu = null;
 }
 
 // ── Pending-deletion info modal ──────────────────────────────────────
@@ -94,11 +67,10 @@ function usPostDeletionForm(action, btn) {
   document.body.appendChild(f); f.submit();
 }
 
-function usMark(btn)   { usCloseMenus(); usPostDeletionForm('markForDeletion', btn); }
-function usUnmark(btn) { usCloseMenus(); usPostDeletionForm('unmarkForDeletion', btn); }
+function usMark(btn)   { usPostDeletionForm('markForDeletion', btn); }
+function usUnmark(btn) { usPostDeletionForm('unmarkForDeletion', btn); }
 
 function usDelete(btn) {
-  usCloseMenus();
   var uid = btn.dataset.userid;
   document.getElementById('usDName').textContent  = uid;
   document.getElementById('usDHint').textContent  = uid;
@@ -129,9 +101,8 @@ function usDCheck() {
 
 // ── Init (load-time DOM wiring) ──────────────────────────────────────
 function usInit() {
-  document.addEventListener('click', usCloseMenus);
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') { usCloseMenus(); usCloseD(); usPDClose(); }
+    if (e.key === 'Escape') { usCloseD(); usPDClose(); }
   });
 
   // ── Event wiring (was inline on* handlers; moved here for CSP) ────────
@@ -148,22 +119,15 @@ function usInit() {
     row.addEventListener('click', function(e) { usOpen(e, this.dataset.uid); });
   });
 
-  document.querySelectorAll('#usTbody .js-us-stop').forEach(function(td) {
-    td.addEventListener('click', function(e) { e.stopPropagation(); });
-  });
-
-  document.querySelectorAll('.us-kebab-btn').forEach(function(btn) {
-    btn.addEventListener('click', function(e) { usToggleMenu(e, this); });
-  });
-
-  document.querySelectorAll('.js-us-unmark').forEach(function(btn) {
-    btn.addEventListener('click', function() { usUnmark(this); });
-  });
-  document.querySelectorAll('.js-us-mark').forEach(function(btn) {
-    btn.addEventListener('click', function() { usMark(this); });
-  });
-  document.querySelectorAll('.js-us-delete').forEach(function(btn) {
-    btn.addEventListener('click', function() { usDelete(this); });
+  // The overflow-menu items are cloned into an overlay when the dropdown opens,
+  // so wire the actions by delegation rather than binding the template nodes.
+  document.addEventListener('click', function(e) {
+    var mark = e.target.closest('.js-us-mark');
+    if (mark) { usMark(mark); return; }
+    var unmark = e.target.closest('.js-us-unmark');
+    if (unmark) { usUnmark(unmark); return; }
+    var del = e.target.closest('.js-us-delete');
+    if (del) { usDelete(del); return; }
   });
 
   var dModal = document.getElementById('usDModal');
