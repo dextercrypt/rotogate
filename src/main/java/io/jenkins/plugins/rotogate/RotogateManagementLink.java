@@ -2483,30 +2483,6 @@ public class RotogateManagementLink extends ManagementLink {
         return names;
     }
 
-    /** Returns folders + jobs as a JSON array of {path, type} objects for the scope picker. */
-    public String getAllScopeNamesJson() {
-        List<String[]> items = new ArrayList<>();
-        try {
-            for (AbstractFolder<?> folder : Jenkins.get().getAllItems(AbstractFolder.class)) {
-                items.add(new String[]{folder.getFullName(), "folder"});
-            }
-            for (Job<?, ?> job : Jenkins.get().getAllItems(Job.class)) {
-                items.add(new String[]{job.getFullName(), "job"});
-            }
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to list scope items", e);
-        }
-        items.sort((a, b) -> a[0].compareToIgnoreCase(b[0]));
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < items.size(); i++) {
-            if (i > 0) sb.append(",");
-            String path = items.get(i)[0].replace("\\", "\\\\").replace("\"", "\\\"");
-            sb.append("{\"path\":\"").append(path).append("\",\"type\":\"").append(items.get(i)[1]).append("\"}");
-        }
-        sb.append("]");
-        return sb.toString();
-    }
-
     public List<AccessManagementUserInfo> getAccessManagementUserList() {
         hudson.security.AuthorizationStrategy strat = Jenkins.get().getAuthorizationStrategy();
         if (!(strat instanceof GlobalMatrixAuthorizationStrategy)) return Collections.emptyList();

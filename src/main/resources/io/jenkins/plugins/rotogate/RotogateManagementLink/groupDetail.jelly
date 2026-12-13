@@ -206,7 +206,11 @@
                 </label>
               </div>
               <div id="udxItemInput" style="display:none;">
-                <input id="udxScopeValue" name="scope" type="hidden" value=""/>
+                <input id="udxScopeValue" type="hidden" value=""/>
+                <!-- One hidden scope input per selected item is injected here (add mode). -->
+                <span id="udxScopeInputs"></span>
+                <div id="udxScopeBoot" style="display:none;"
+                     data-scope-suggest-base="${rootURL}/manage/rotogate-management/suggestScopeItems"></div>
                 <div style="display:inline-flex;align-items:center;gap:6px;max-width:420px;">
                   <button type="button" id="udxScopeBtn"
                           style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;
@@ -215,7 +219,7 @@
                                  min-width:280px;flex:1;justify-content:space-between;transition:border-color 0.15s,box-shadow 0.15s;">
                     <span style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;">
                       <span id="udxScopeIcon" style="flex-shrink:0;display:inline-flex;"><l:icon src="symbol-folder plugin-ionicons-api" class="icon-sm"/></span>
-                      <span id="udxScopeLbl" style="color:var(--text-color-secondary, #aaa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select a job or folder…</span>
+                      <span id="udxScopeLbl" style="color:var(--text-color-secondary, #aaa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select jobs or folders…</span>
                     </span>
                     <span style="font-size:0.6em;color:var(--text-color-secondary, #aaa);flex-shrink:0;margin-left:4px;">&#9660;</span>
                   </button>
@@ -223,7 +227,7 @@
                           style="display:none;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--rg-card-border);border-radius:6px;background:var(--rg-card-bg);cursor:pointer;font-size:0.8em;color:var(--text-color-secondary, #999);flex-shrink:0;padding:0;"
                           title="Clear">&#x2715;</button>
                 </div>
-                <div style="font-size:0.76em;color:var(--text-color-secondary, #666);margin-top:5px;">Parent folders automatically receive Read access.</div>
+                <div style="font-size:0.76em;color:var(--text-color-secondary, #666);margin-top:5px;">Grant the same role to several items at once. Parent folders automatically receive Read access.</div>
               </div>
               <input id="udxScopeGlobal" type="hidden" name="scope" value=""/>
             </div>
@@ -381,9 +385,6 @@
       </div>
       </j:if>
 
-      <!-- Dynamic scope list for the picker modal (CSP-safe data island; read by groupDetailAssets.js) -->
-      <script type="application/json" id="udxScopeData">${it.allScopeNamesJson}</script>
-
       <!-- Scope picker modal -->
       <div id="udxScopeModal"
            style="display:flex;opacity:0;pointer-events:none;position:fixed;inset:0;z-index:9999;
@@ -394,8 +395,8 @@
                     display:flex;flex-direction:column;max-height:84vh;overflow:hidden;">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 24px 16px;border-bottom:1px solid var(--rg-neutral-bg);">
             <div>
-              <div style="font-size:1.05em;font-weight:700;color:var(--text-color);">Select Job or Folder</div>
-              <div style="font-size:0.8em;color:var(--text-color-secondary, #aaa);margin-top:3px;">Choose where to apply this access grant</div>
+              <div style="font-size:1.05em;font-weight:700;color:var(--text-color);">Select Jobs or Folders</div>
+              <div style="font-size:0.8em;color:var(--text-color-secondary, #aaa);margin-top:3px;">Pick one or more items to apply this access grant</div>
             </div>
             <button type="button" id="udxModalCloseX" style="background:none;border:none;cursor:pointer;width:34px;height:34px;border-radius:8px;font-size:1.1em;color:var(--text-color-secondary, #bbb);display:flex;align-items:center;justify-content:center;">&#x2715;</button>
           </div>
