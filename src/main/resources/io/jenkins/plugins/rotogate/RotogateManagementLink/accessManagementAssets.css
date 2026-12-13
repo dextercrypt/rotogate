@@ -17,3 +17,28 @@
         details > summary::-webkit-details-marker { display:none; }
         .perm-label:hover { background:var(--rg-info-bg) !important; border-color:var(--rg-info-border) !important; }
         .perm-label:has(input:checked) { background:var(--rg-info-bg) !important; border-color:var(--rg-info-border) !important; font-weight:600; }
+
+/* Add-User modal dialog (replaces the former right-side drawer) */
+.oam-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 9998; display: none;
+}
+.oam-modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 460px; max-width: 94vw; max-height: 88vh;
+  background: var(--rg-card-bg); z-index: 9999;
+  border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  overflow-y: auto; display: none; flex-direction: column;
+}
+.oam-modal__header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--rg-card-border);
+  background: var(--rg-card-bg);
+}
+.oam-modal__title { font-weight: 700; font-size: 1em; }
+.oam-modal__close {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-color-secondary); font-size: 1.2em; padding: 6px; line-height: 1;
+}
+.oam-modal__body { padding: 20px; }
