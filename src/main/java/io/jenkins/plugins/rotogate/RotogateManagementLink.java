@@ -3282,7 +3282,12 @@ public class RotogateManagementLink extends ManagementLink {
         RotogateAssignmentConfig config = RotogateAssignmentConfig.get();
         RotogateAuditLog audit = RotogateAuditLog.get();
         for (RotogateAssignment a : toAdd) {
-            if (config != null) config.addAssignment(a);
+            if (config != null) {
+                // One role per (principal, scope): replace any existing grant at this scope
+                // rather than stacking a second row the revoke/edit paths can't tell apart.
+                config.removeAssignment(sid, authTypeStr, a.getScope());
+                config.addAssignment(a);
+            }
             if (audit != null) audit.logGrant(grantedBy, sid, roleName, a.getScope(), expiresAt);
         }
         // Ensure user can log in - Hudson.Read at global is required for any access
