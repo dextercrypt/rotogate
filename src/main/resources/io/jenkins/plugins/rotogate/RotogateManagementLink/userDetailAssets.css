@@ -235,17 +235,7 @@
         .udx-perm__nm { font-size: 0.82em; font-weight: 500; line-height: 1.2; }
         .udx-perm__id { font-size: 0.67em; color: var(--udx-muted); font-family: var(--font-family-mono, monospace); line-height: 1.2; }
 
-        /* inputs reused inside drawer */
-        .udx-date {
-          padding: 8px 11px; border: 1.5px solid var(--udx-line); border-radius: 9px; font-size: 0.88em;
-          background: var(--udx-card); color: var(--text-color, var(--text-color));
-        }
-        .udx-date:focus { outline: none; border-color: var(--udx-accent); box-shadow: 0 0 0 3px var(--udx-accent-soft); }
-        .udx-input {
-          padding: 8px 11px; border: 1.5px solid var(--udx-line); border-radius: 9px; font-size: 0.88em;
-          background: var(--udx-card); color: var(--text-color, var(--text-color)); box-sizing: border-box;
-        }
-        .udx-input:focus { outline: none; border-color: var(--udx-accent); box-shadow: 0 0 0 3px var(--udx-accent-soft); }
+        /* Date/text/number inputs use the native .jenkins-input class (theme-aware). */
         .udx-jit { margin-top: 14px; padding: 14px 16px; background: var(--udx-accent-soft); border: 1px solid var(--udx-line); border-radius: 10px; }
         .udx-chipbox {
           display: flex; flex-wrap: wrap; gap: 4px; min-height: 32px; padding: 4px 6px;

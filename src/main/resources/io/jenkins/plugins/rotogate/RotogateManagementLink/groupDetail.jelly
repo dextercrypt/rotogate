@@ -260,7 +260,7 @@
                     </summary>
                     <div style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;">
                       <j:forEach var="perm" items="${permGroup.permissions}">
-                        <label class="udx-perm-label" tooltip="${perm.description}" style="display:inline-flex;align-items:center;gap:6px;background:var(--rg-neutral-bg);border:1px solid var(--rg-card-border);border-radius:4px;padding:5px 10px;cursor:pointer;">
+                        <label class="udx-perm-label" tooltip="${perm.description}">
                           <input type="checkbox" name="customPermissions" value="${perm.id}" data-implied-by="${perm.impliedById}"/>
                           <span style="font-size:0.82em;font-weight:500;line-height:1.2;">${perm.name}</span>
                         </label>
@@ -273,8 +273,7 @@
 
             <div style="margin-bottom:16px;">
               <div class="udx-label">Expiry Date <span style="font-weight:400;color:var(--text-color-secondary, #aaa);text-transform:none;">(optional)</span></div>
-              <input type="date" name="expiresAt" id="udxExpiresAt"
-                     style="padding:7px 10px;border:1.5px solid var(--input-border,var(--rg-card-border));border-radius:6px;font-size:0.88em;background:var(--rg-card-bg);color:inherit;"/>
+              <input type="date" name="expiresAt" id="udxExpiresAt" class="jenkins-input"/>
               <div id="udxExpiryHint" style="font-size:0.78em;color:var(--text-color-secondary, #999);margin-top:4px;">Access will be automatically revoked at end of this day.</div>
             </div>
 
@@ -318,7 +317,7 @@
                     </summary>
                     <div style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;">
                       <j:forEach var="perm" items="${permGroup.permissions}">
-                        <label class="udx-perm-label" tooltip="${perm.description}" style="display:inline-flex;align-items:center;gap:6px;background:var(--rg-neutral-bg);border:1px solid var(--rg-card-border);border-radius:4px;padding:5px 10px;cursor:pointer;">
+                        <label class="udx-perm-label" tooltip="${perm.description}">
                           <input type="checkbox" name="customPermissions" value="${perm.id}" class="udx-edit-perm-cb" data-implied-by="${perm.impliedById}"/>
                           <span style="font-size:0.82em;font-weight:500;">${perm.name}</span>
                         </label>
@@ -330,8 +329,7 @@
             </div>
             <div style="margin-bottom:16px;">
               <div class="udx-label">Expiry Date <span style="font-weight:400;color:var(--text-color-secondary, #aaa);text-transform:none;">(optional)</span></div>
-              <input type="date" name="expiresAt" id="udxEditExpiresAt"
-                     style="padding:7px 10px;border:1.5px solid var(--input-border,var(--rg-card-border));border-radius:6px;font-size:0.88em;background:var(--rg-card-bg);color:inherit;"/>
+              <input type="date" name="expiresAt" id="udxEditExpiresAt" class="jenkins-input"/>
               <div id="udxEditExpiryHint" style="font-size:0.78em;color:var(--text-color-secondary, #999);margin-top:4px;">Access will be automatically revoked at end of this day.</div>
             </div>
             <div style="display:flex;gap:10px;">

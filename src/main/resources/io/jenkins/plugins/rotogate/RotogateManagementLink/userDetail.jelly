@@ -532,7 +532,7 @@
                 <div class="udx-step__c">
                   <div class="udx-step__t">Expiry <span class="udx-opt">optional</span></div>
                   <div class="udx-step__d">Automatically revoke at the end of a chosen day.</div>
-                  <input type="date" name="expiresAt" id="udxExpiresAt" class="udx-date"/>
+                  <input type="date" name="expiresAt" id="udxExpiresAt" class="jenkins-input"/>
                   <div id="udxExpiryHint" class="udx-hint">No expiry - access stays until revoked.</div>
                 </div>
               </section>
@@ -565,7 +565,7 @@
                       <div class="udx-hint" style="margin-bottom:6px;">Minimum 2 required. All must approve. Enter email addresses or Jenkins usernames.</div>
                       <div id="udxApproverChips" class="udx-chipbox"></div>
                       <div style="position:relative;">
-                        <input type="text" id="udxApproverInput" class="udx-input" style="width:100%;box-sizing:border-box;"
+                        <input type="text" id="udxApproverInput" class="jenkins-input" style="width:100%;"
                                placeholder="Type email or username and press Enter…" autocomplete="off"/>
                         <div id="udxApproverDrop" class="udx-suggest-drop" style="display:none;"></div>
                       </div>
@@ -576,13 +576,13 @@
                       <div style="flex:1;min-width:120px;">
                         <div class="udx-fieldlabel">Max duration (h)</div>
                         <input type="number" name="maxDurationHours" id="udxMaxDuration"
-                               class="udx-input" style="width:100%;" value="4" min="1" max="168"/>
+                               class="jenkins-input" style="width:100%;" value="4" min="1" max="168"/>
                         <div class="udx-hint">Max hours a user can request.</div>
                       </div>
                       <div style="flex:1;min-width:120px;">
                         <div class="udx-fieldlabel">Approval timeout (h)</div>
                         <input type="number" name="approvalTimeoutHours" id="udxApprovalTimeout"
-                               class="udx-input" style="width:100%;" value="4" min="1" max="48"/>
+                               class="jenkins-input" style="width:100%;" value="4" min="1" max="48"/>
                         <div class="udx-hint">Hours before a pending request auto-denies.</div>
                       </div>
                     </div>
