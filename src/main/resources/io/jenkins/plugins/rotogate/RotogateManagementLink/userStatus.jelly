@@ -283,7 +283,7 @@
           </div>
           <div class="us-modal-ftr">
             <button type="button" class="jenkins-button" id="usDCancel">Cancel</button>
-            <button type="button" class="jenkins-button jenkins-button--danger" id="usDBtn" disabled="true">Delete</button>
+            <button type="button" class="jenkins-button jenkins-!-destructive-color" id="usDBtn" disabled="true">Delete</button>
           </div>
         </div>
       </div>

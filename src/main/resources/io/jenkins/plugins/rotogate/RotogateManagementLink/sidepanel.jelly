@@ -21,7 +21,7 @@
     <l:task icon="symbol-checkmark-done plugin-ionicons-api"
             href="${rootURL}/manage/rotogate-management/accessReview"
             title="Access Review"/>
-    <l:task icon="symbol-flash plugin-ionicons-api"
+    <l:task icon="symbol-flash-outline plugin-ionicons-api"
             href="${rootURL}/manage/rotogate-management/jitRequests"
             title="JIT Requests"/>
     <l:task icon="symbol-person-add-outline plugin-ionicons-api"

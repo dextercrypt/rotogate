@@ -340,7 +340,7 @@
 
               <input type="hidden" name="scheduledAnnouncementsJson" id="rgSchedJson" value="${cfg.scheduledAnnouncementsJson}"/>
               <div id="rgSchedList"></div>
-              <button type="button" class="jenkins-button jenkins-button--small rg-sched-add" id="rgSchedAdd">+ Add announcement</button>
+              <button type="button" class="jenkins-button rg-sched-add" id="rgSchedAdd">+ Add announcement</button>
               <div id="rgSchedWarn" style="display:none;"></div>
             </div>
           </div>

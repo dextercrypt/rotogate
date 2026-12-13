@@ -178,7 +178,7 @@
           <div class="jenkins-alert jenkins-alert-warning" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <span>Native request intake is paused by the circuit breaker (too many requests).</span>
             <f:form method="post" action="resetProvisioningBreaker" style="margin:0;">
-              <button type="submit" class="jenkins-button jenkins-button--small">Re-open now</button>
+              <button type="submit" class="jenkins-button">Re-open now</button>
             </f:form>
           </div>
         </j:if>
@@ -245,12 +245,12 @@
                             </j:forEach>
                           </select>
                           </div>
-                          <button type="submit" class="jenkins-button jenkins-button--primary jenkins-button--small">Approve</button>
+                          <button type="submit" class="jenkins-button jenkins-button--primary">Approve</button>
                         </f:form>
                         <f:form method="post" action="rejectProvisioning" class="pr-reject">
                           <input type="hidden" name="requestId" value="${r.requestId}"/>
                           <input type="text" name="comment" placeholder="reason (optional)"/>
-                          <button type="submit" class="jenkins-button jenkins-button--small">Reject</button>
+                          <button type="submit" class="jenkins-button">Reject</button>
                         </f:form>
                       </td>
                     </tr>

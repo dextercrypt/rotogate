@@ -93,7 +93,7 @@
                         <j:if test="${bf.alerted or bf.locked}">
                           <f:form method="post" action="clearBruteForce" class="rg-inline-form">
                             <input type="hidden" name="userId" value="${bf.userId}"/>
-                            <button type="submit" class="jenkins-button jenkins-button--small">${bf.locked ? 'Unlock' : 'Clear'}</button>
+                            <button type="submit" class="jenkins-button">${bf.locked ? 'Unlock' : 'Clear'}</button>
                           </f:form>
                         </j:if>
                       </td>
@@ -106,18 +106,17 @@
         </div>
 
         <!-- ── Failed Logins ─────────────────────────────────────── -->
+        <j:set var="windowHours" value="${it.securityWindowHours}"/>
+        <j:set var="failedLogins" value="${it.failedLoginsForWindow}"/>
         <div class="jenkins-card" style="padding:16px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
             <h3 style="margin:0;">Failed Logins</h3>
             <div style="display:flex;gap:8px;">
-              <a href="security?window=24"  class="jenkins-button jenkins-button--small${windowHours == '24'  ? ' jenkins-button--primary' : ''}">24h</a>
-              <a href="security?window=48"  class="jenkins-button jenkins-button--small${windowHours == '48'  ? ' jenkins-button--primary' : ''}">48h</a>
-              <a href="security?window=168" class="jenkins-button jenkins-button--small${windowHours == '168' ? ' jenkins-button--primary' : ''}">7d</a>
+              <a href="security?window=24"  class="jenkins-button${windowHours == '24'  ? ' jenkins-button--primary' : ''}">24h</a>
+              <a href="security?window=48"  class="jenkins-button${windowHours == '48'  ? ' jenkins-button--primary' : ''}">48h</a>
+              <a href="security?window=168" class="jenkins-button${windowHours == '168' ? ' jenkins-button--primary' : ''}">7d</a>
             </div>
           </div>
-
-          <j:set var="windowHours" value="${it.securityWindowHours}"/>
-          <j:set var="failedLogins" value="${it.failedLoginsForWindow}"/>
 
           <j:choose>
             <j:when test="${failedLogins.isEmpty()}">

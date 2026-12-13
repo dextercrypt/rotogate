@@ -173,7 +173,7 @@
                       </td>
                       <td>
                         <button type="button"
-                                class="jenkins-button jenkins-button--danger jenkins-button--small js-rg-delete"
+                                class="jenkins-button jenkins-!-destructive-color js-rg-delete"
                                 data-userid="${u.userId}"
                                 data-crumb-field="${app.crumbRequestField}"
                                 data-crumb-value="${app.crumb}">
@@ -266,7 +266,7 @@
                           </j:when>
                           <j:otherwise>
                             <button type="button"
-                                    class="jenkins-button jenkins-button--danger jenkins-button--small js-rg-delete"
+                                    class="jenkins-button jenkins-!-destructive-color js-rg-delete"
                                     data-userid="${u.userId}"
                                     data-crumb-field="${app.crumbRequestField}"
                                     data-crumb-value="${app.crumb}">
@@ -402,7 +402,7 @@
             </div>
             <div class="rg-modal-footer">
               <button type="button" class="jenkins-button js-rg-cleanup-cancel">Cancel</button>
-              <button type="button" class="jenkins-button jenkins-button--danger js-rg-cleanup-submit">Delete Stale Users</button>
+              <button type="button" class="jenkins-button jenkins-!-destructive-color js-rg-cleanup-submit">Delete Stale Users</button>
             </div>
           </div>
         </div>
@@ -435,7 +435,7 @@
           </div>
           <div class="rg-modal-footer">
             <button type="button" class="jenkins-button" id="rgDeleteCancelBtn">Cancel</button>
-            <button type="button" class="jenkins-button jenkins-button--danger" id="rgDeleteConfirmBtn" disabled="true">Delete</button>
+            <button type="button" class="jenkins-button jenkins-!-destructive-color" id="rgDeleteConfirmBtn" disabled="true">Delete</button>
           </div>
         </div>
       </div>

@@ -88,7 +88,7 @@
                           <f:form method="post" action="revokeSession" name="revoke-${s.sessionId}">
                             <input type="hidden" name="sessionId" value="${s.sessionId}"/>
                             <button type="submit"
-                                    class="jenkins-button jenkins-button--danger jenkins-button--small"
+                                    class="jenkins-button jenkins-!-destructive-color"
                                     data-confirm="This will immediately log out ${s.userId}. They will need to log in again to access Jenkins."
                                     data-confirm-title="Revoke session">
                               Revoke
