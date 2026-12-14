@@ -75,15 +75,20 @@ function usDelete(btn) {
   document.getElementById('usDName').textContent  = uid;
   document.getElementById('usDHint').textContent  = uid;
   document.getElementById('usDUser').value        = uid;
-  document.getElementById('usDCrumb').name        = document.head.dataset.crumbHeader;
-  document.getElementById('usDCrumb').value       = document.head.dataset.crumbValue;
   document.getElementById('usDInput').value       = '';
   document.getElementById('usDBtn').disabled      = true;
   var modal = document.getElementById('usDModal');
   modal.style.display = 'flex';
   document.getElementById('usDBtn').onclick = function() {
     usCloseD();
-    document.getElementById('usDForm').submit();
+    // Programmatic submit() bypasses Jenkins' crumb.js, so attach the crumb here.
+    var form = document.getElementById('usDForm');
+    var crumb = document.createElement('input');
+    crumb.type = 'hidden';
+    crumb.name = document.head.dataset.crumbHeader;
+    crumb.value = document.head.dataset.crumbValue;
+    form.appendChild(crumb);
+    form.submit();
   };
   setTimeout(function() { document.getElementById('usDInput').focus(); }, 80);
 }

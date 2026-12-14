@@ -11,7 +11,7 @@
 
       <l:app-bar title="Audit Log"/>
 
-      <div style="padding:0 0 60px;">
+      <div>
 
         <j:if test="${request2.getParameter('purged') == 'true'}">
           <div class="jenkins-alert jenkins-alert-success" style="margin-bottom:12px;">All audit log files have been deleted.</div>

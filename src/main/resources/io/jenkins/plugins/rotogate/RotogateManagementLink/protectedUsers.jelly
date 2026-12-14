@@ -10,7 +10,7 @@
 
       <l:app-bar title="Protected Users"/>
 
-      <div style="padding: 16px 0; max-width: 960px;">
+      <div style="max-width: 1100px;">
 
         <f:form method="post" action="saveProtectedUsers" name="settingsForm">
 

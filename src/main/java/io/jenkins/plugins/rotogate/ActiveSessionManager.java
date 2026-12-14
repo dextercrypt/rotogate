@@ -5,9 +5,13 @@ import jakarta.servlet.http.HttpSessionBindingEvent;
 import jakarta.servlet.http.HttpSessionBindingListener;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ActiveSessionManager {
@@ -17,6 +21,9 @@ public class ActiveSessionManager {
     static final String SESSION_ATTR = "rotogate_session_hook";
 
     public static class ActiveSession {
+        private static final DateTimeFormatter LOGIN_TIME_FORMAT =
+                DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a z", Locale.US);
+
         public final String sessionId;
         public final String userId;
         public final String fullName;
@@ -56,6 +63,14 @@ public class ActiveSessionManager {
                 if (secs < 3600) return (secs / 60) + "m ago";
                 if (secs < 86400) return (secs / 3600) + "h ago";
                 return (secs / 86400) + "d ago";
+            } catch (Exception e) { return loginTime; }
+        }
+
+        /** Human-readable login timestamp for the tooltip (e.g. "Dec 13, 2026, 11:34 PM UTC"). */
+        public String getLoginTimeDisplay() {
+            try {
+                return ZonedDateTime.ofInstant(Instant.parse(loginTime), ZoneId.systemDefault())
+                        .format(LOGIN_TIME_FORMAT);
             } catch (Exception e) { return loginTime; }
         }
     }

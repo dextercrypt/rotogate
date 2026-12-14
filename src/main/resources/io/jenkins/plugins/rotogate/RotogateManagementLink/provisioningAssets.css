@@ -3,7 +3,7 @@
  * Loaded as a Jenkins adjunct: <st:adjunct includes="io.jenkins.plugins.rotogate.RotogateManagementLink.provisioningAssets"/>
  * Externalised from provisioning.jelly's inline <style> for CSP compliance (Jenkins hosting).
  */
-.pr-wrap { padding: 4px 4px 60px; max-width: 1100px; }
+.pr-wrap { max-width: 1100px; }
 
 /* KPI tiles and status pills reuse the shared rg-kpi-card / rg-pill
    components from the adjunct - no local copy needed. */

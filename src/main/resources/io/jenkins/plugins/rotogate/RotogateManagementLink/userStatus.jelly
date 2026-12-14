@@ -184,15 +184,15 @@
                   <!-- Actions: built-in Jenkins overflow menu -->
                   <td class="us-td js-us-stop" style="text-align:right;padding-right:12px;">
                     <l:overflowButton tooltip="Actions">
-                      <dd:item href="userOverview?userId=${u.userId}" icon="symbol-person plugin-ionicons-api" text="User Overview"/>
-                      <dd:item href="checkAccess?sid=${u.userId}&amp;type=USER" icon="symbol-eye plugin-ionicons-api" text="Check Access"/>
+                      <dd:item href="userOverview?userId=${u.userId}" icon="symbol-person-outline plugin-ionicons-api" text="User Overview"/>
+                      <dd:item href="checkAccess?sid=${u.userId}&amp;type=USER" icon="symbol-eye-outline plugin-ionicons-api" text="Check Access"/>
                       <dd:separator/>
                       <j:choose>
                         <j:when test="${isGroupManaged}">
                           <dd:custom>
                             <span class="jenkins-dropdown__item" aria-disabled="true"
                                   title="Managed via Azure Entra group - remove from group in Azure to revoke access">
-                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-people plugin-ionicons-api"/></span>
+                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-people-outline plugin-ionicons-api"/></span>
                               Group managed
                             </span>
                           </dd:custom>
@@ -201,7 +201,7 @@
                           <dd:custom>
                             <span class="jenkins-dropdown__item" aria-disabled="true"
                                   title="Protected - remove protection first on the Protected Users page">
-                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-lock-closed plugin-ionicons-api"/></span>
+                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-lock-closed-outline plugin-ionicons-api"/></span>
                               Protected
                             </span>
                           </dd:custom>
@@ -213,7 +213,7 @@
                             <j:when test="${u.pendingDeletion and !orphanedGroup}">
                               <dd:custom>
                                 <button type="button" class="jenkins-dropdown__item js-us-unmark" data-userid="${u.userId}">
-                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-arrow-undo plugin-ionicons-api"/></span>
+                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-arrow-undo-outline plugin-ionicons-api"/></span>
                                   Remove Deletion Mark
                                 </button>
                               </dd:custom>
@@ -222,15 +222,15 @@
                               <dd:custom>
                                 <span class="jenkins-dropdown__item" aria-disabled="true"
                                       title="Re-provision as Individual user to restore access">
-                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-arrow-undo plugin-ionicons-api"/></span>
+                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-arrow-undo-outline plugin-ionicons-api"/></span>
                                   Remove Deletion Mark
                                 </span>
                               </dd:custom>
                             </j:when>
                             <j:otherwise>
                               <dd:custom>
-                                <button type="button" class="jenkins-dropdown__item js-us-mark" data-userid="${u.userId}">
-                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-warning plugin-ionicons-api"/></span>
+                                <button type="button" class="jenkins-dropdown__item jenkins-!-warning-color js-us-mark" data-userid="${u.userId}">
+                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-warning-outline plugin-ionicons-api"/></span>
                                   Mark for Deletion
                                 </button>
                               </dd:custom>
@@ -305,7 +305,6 @@
       <form id="usDForm" method="post" action="deleteUser" style="display:none;">
         <input type="hidden" name="userId" id="usDUser"/>
         <input type="hidden" name="from"   value="userStatus"/>
-        <input type="hidden" id="usDCrumb"/>
       </form>
 
 

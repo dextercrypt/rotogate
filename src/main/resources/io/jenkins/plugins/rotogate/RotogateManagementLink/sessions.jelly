@@ -11,7 +11,7 @@
 
       <l:app-bar title="Active Sessions"/>
 
-      <div style="padding: 16px 0;">
+      <div>
 
         <j:if test="${request2.getParameter('revoked') == 'true'}">
           <div class="jenkins-alert jenkins-alert-success" style="margin-bottom: 16px;">
@@ -71,7 +71,7 @@
                         <span>${s.relativeLoginTime}</span>
                         <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
                                 class="icon-sm jenkins-!-text-color-secondary"
-                                htmlTooltip="${s.loginTime}"/>
+                                htmlTooltip="${s.loginTimeDisplay}"/>
                       </span>
                     </td>
                     <td style="font-family:monospace;font-size:0.88em;">${s.ip}</td>

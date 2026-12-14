@@ -9,7 +9,7 @@
     <l:task icon="symbol-people"
             href="${rootURL}/manage/rotogate-management/userStatus"
             title="User Status"/>
-    <l:task icon="symbol-warning"
+    <l:task icon="symbol-warning-outline plugin-ionicons-api"
             href="${rootURL}/manage/rotogate-management/staleUsers"
             title="Stale Users"/>
     <l:task icon="symbol-lock-closed"
@@ -33,7 +33,7 @@
     <l:task icon="symbol-lock-closed"
             href="${rootURL}/manage/rotogate-management/security"
             title="Security"/>
-    <l:task icon="symbol-shield-checkmark plugin-ionicons-api"
+    <l:task icon="symbol-shield-checkmark-outline plugin-ionicons-api"
             href="${rootURL}/manage/rotogate-management/emergencyAccess"
             title="Emergency Access"/>
     <l:task icon="symbol-settings"
@@ -42,7 +42,7 @@
     <l:task icon="symbol-notifications-outline plugin-ionicons-api"
             href="${rootURL}/manage/rotogate-management/notifications"
             title="Notifications">
-      <l:task icon="symbol-mail plugin-ionicons-api"
+      <l:task icon="symbol-mail-outline plugin-ionicons-api"
               href="${rootURL}/manage/rotogate-management/notificationLog"
               title="Notification Log"/>
     </l:task>

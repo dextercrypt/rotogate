@@ -13,7 +13,7 @@
 
       <l:app-bar title="Access Management"/>
 
-      <div style="padding:0 0 60px;">
+      <div>
 
         <!-- Flash -->
         <j:if test="${request2.getParameter('saved') == 'true'}">
@@ -71,10 +71,19 @@
         <!-- ===== TAB: USERS ===== -->
         <div id="tabPanelUsers">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:8px;background:var(--rg-card-bg);border:1px solid var(--panel-border-color,var(--rg-card-border));border-radius:6px;padding:6px 12px;min-width:220px;">
-              <l:icon src="symbol-search plugin-ionicons-api" class="icon-xs"/>
-              <input id="oamSearch" type="text" placeholder="Search users and groups…"
-                     style="border:none;outline:none;background:transparent;font-size:0.88em;color:var(--text-color,#333);width:180px;"/>
+            <div class="jenkins-search">
+              <div class="jenkins-search__icon">
+                <l:icon src="symbol-search"/>
+              </div>
+              <input id="oamSearch"
+                     style="width: 250px;"
+                     class="jenkins-input jenkins-search__input"
+                     placeholder="Search users and groups…"
+                     type="search"
+                     autocomplete="off"
+                     autocorrect="off"
+                     autocapitalize="off"
+                     spellcheck="false"/>
             </div>
             <j:if test="${it.rotogateActive}">
               <button type="button"

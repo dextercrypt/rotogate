@@ -11,7 +11,7 @@
 
       <l:app-bar title="Settings"/>
 
-      <div style="padding: 16px 0; max-width: 860px;">
+      <div style="max-width: 860px;">
 
         <j:if test="${request2.getParameter('saved') == 'true'}">
           <div class="jenkins-alert jenkins-alert-success" style="margin-bottom: 20px;">
