@@ -39,7 +39,7 @@
         </div>
       </l:app-bar>
 
-      <div style="padding:0 24px 24px;">
+      <div style="padding:0 0 24px;">
 
         <!-- ── Status Banner ────────────────────────────────────────────────── -->
         <j:choose>
@@ -54,7 +54,7 @@
                 Activated by <strong>${it.breakGlassActivatedBy}</strong>.
                 Direct access to the authorization matrix is enabled.
               </div>
-              <a href="emergencyAccess" class="rg-status-banner__action">Manage Override →</a>
+              <a href="emergencyAccess" class="jenkins-button jenkins-button--primary jenkins-!-destructive-color">Manage Override</a>
             </div>
           </j:when>
           <j:when test="${failed24h gt 0 or !bfEntries.isEmpty()}">
@@ -68,8 +68,8 @@
                 <j:if test="${failed24h gt 0}"><strong>${failed24h}</strong> failed login<j:if test="${failed24h != 1}">s</j:if> in the last 24 hours.</j:if>
                 <j:if test="${!bfEntries.isEmpty()}"><span style="margin-left:3px"><strong>${bfEntries.size()}</strong> brute force alert<j:if test="${bfEntries.size() != 1}">s</j:if> active.</span></j:if>
               </div>
-              <a href="security" class="rg-status-banner__action">View Security →</a>
-              <button class="rg-status-banner__close js-rg-dismiss-warning" title="Dismiss">
+              <a href="security" class="jenkins-button jenkins-button--primary">View Security</a>
+              <button class="jenkins-button rg-status-banner__close jenkins-!-warning-color js-rg-dismiss-warning" tooltip="Dismiss">
                 <l:icon src="symbol-close plugin-ionicons-api" class="icon-sm"/>
               </button>
             </div>
@@ -99,8 +99,8 @@
               <span class="rg-status-banner__sep">-</span>
               Security alerts cannot be delivered. Enable at least one channel to stay informed.
             </div>
-            <a href="notifications" class="rg-status-banner__action">Configure →</a>
-            <button class="rg-status-banner__close js-rg-dismiss-weekly" data-key="rg_notif_dismiss" title="Dismiss for 1 week">
+            <a href="notifications" class="jenkins-button jenkins-button--primary">Configure</a>
+            <button class="jenkins-button rg-status-banner__close jenkins-!-accent-color js-rg-dismiss-weekly" data-key="rg_notif_dismiss" tooltip="Dismiss for 1 week">
               <l:icon src="symbol-close plugin-ionicons-api" class="icon-sm"/>
             </button>
           </div>
@@ -115,8 +115,8 @@
               <span class="rg-status-banner__sep">-</span>
               Stale and inactive accounts accumulate over time. Enable cleanup to maintain a clean directory.
             </div>
-            <a href="settings" class="rg-status-banner__action">Enable →</a>
-            <button class="rg-status-banner__close js-rg-dismiss-weekly" data-key="rg_cleanup_dismiss" title="Dismiss for 1 week">
+            <a href="settings" class="jenkins-button jenkins-button--primary">Enable</a>
+            <button class="jenkins-button rg-status-banner__close jenkins-!-accent-color js-rg-dismiss-weekly" data-key="rg_cleanup_dismiss" tooltip="Dismiss for 1 week">
               <l:icon src="symbol-close plugin-ionicons-api" class="icon-sm"/>
             </button>
           </div>
@@ -133,8 +133,8 @@
               <span class="rg-status-banner__sep">-</span>
               Open Access Review to keep or revoke stale grants.
             </div>
-            <a href="accessReview" class="rg-status-banner__action">Review now →</a>
-            <button class="rg-status-banner__close js-rg-dismiss-weekly" data-key="rg_review_dismiss" title="Dismiss for 1 week">
+            <a href="accessReview" class="jenkins-button jenkins-button--primary">Review now</a>
+            <button class="jenkins-button rg-status-banner__close jenkins-!-accent-color js-rg-dismiss-weekly" data-key="rg_review_dismiss" tooltip="Dismiss for 1 week">
               <l:icon src="symbol-close plugin-ionicons-api" class="icon-sm"/>
             </button>
           </div>

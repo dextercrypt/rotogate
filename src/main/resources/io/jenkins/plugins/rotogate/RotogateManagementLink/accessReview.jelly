@@ -12,7 +12,7 @@
 
       <l:app-bar title="Access Review"/>
 
-      <div style="padding: 0 24px 32px;">
+      <div style="padding: 0 0 32px;">
 
         <j:if test="${request2.getParameter('confirmed') == 'true'}">
           <div class="jenkins-alert jenkins-alert-success" style="margin-bottom: 16px;">

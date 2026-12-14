@@ -10,7 +10,7 @@
 
       <l:app-bar title="User Overview"/>
 
-      <div style="padding: 16px;">
+      <div style="padding: 16px 0;">
 
         <j:set var="info" value="${it.accessInfo}"/>
 
@@ -350,10 +350,9 @@
                             <td>
                               <span style="display:inline-flex;align-items:center;gap:4px;">
                                 <span>${ev.relativeTimestamp}</span>
-                                <span class="rg-info-wrap">
-                                  <span class="rg-info-btn">i</span>
-                                  <span class="rg-info-tip">${ev.formattedTimestamp}</span>
-                                </span>
+                                <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
+                                        class="icon-sm jenkins-!-text-color-secondary"
+                                        htmlTooltip="${ev.formattedTimestamp}"/>
                               </span>
                             </td>
                             <td style="font-family:monospace;font-size:0.88em;">${ev.ipAddress}</td>
@@ -361,13 +360,13 @@
                               <span style="display:inline-flex;align-items:center;gap:4px;">
                                 <span>${ev.browser}</span>
                                 <j:if test="${ev.userAgent != null}">
-                                  <span class="rg-info-wrap">
-                                    <span class="rg-info-btn">i</span>
-                                    <span class="rg-info-tip" style="left:0;transform:none;white-space:normal;width:280px;word-break:break-word;line-height:1.5;">
-                                      <span style="display:block;font-weight:700;margin-bottom:3px;opacity:0.7;font-size:0.75em;text-transform:uppercase;letter-spacing:0.5px;">User Agent</span>
-                                      ${ev.userAgent}
-                                    </span>
-                                  </span>
+                                  <j:set var="uaTooltip">
+                                    <strong>User Agent</strong><br/>
+                                    ${ev.userAgent}
+                                  </j:set>
+                                  <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
+                                          class="icon-sm jenkins-!-text-color-secondary"
+                                          htmlTooltip="${uaTooltip}"/>
                                 </j:if>
                               </span>
                             </td>

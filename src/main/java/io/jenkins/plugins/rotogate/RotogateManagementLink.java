@@ -2483,30 +2483,6 @@ public class RotogateManagementLink extends ManagementLink {
         return names;
     }
 
-    /** Returns folders + jobs as a JSON array of {path, type} objects for the scope picker. */
-    public String getAllScopeNamesJson() {
-        List<String[]> items = new ArrayList<>();
-        try {
-            for (AbstractFolder<?> folder : Jenkins.get().getAllItems(AbstractFolder.class)) {
-                items.add(new String[]{folder.getFullName(), "folder"});
-            }
-            for (Job<?, ?> job : Jenkins.get().getAllItems(Job.class)) {
-                items.add(new String[]{job.getFullName(), "job"});
-            }
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to list scope items", e);
-        }
-        items.sort((a, b) -> a[0].compareToIgnoreCase(b[0]));
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < items.size(); i++) {
-            if (i > 0) sb.append(",");
-            String path = items.get(i)[0].replace("\\", "\\\\").replace("\"", "\\\"");
-            sb.append("{\"path\":\"").append(path).append("\",\"type\":\"").append(items.get(i)[1]).append("\"}");
-        }
-        sb.append("]");
-        return sb.toString();
-    }
-
     public List<AccessManagementUserInfo> getAccessManagementUserList() {
         hudson.security.AuthorizationStrategy strat = Jenkins.get().getAuthorizationStrategy();
         if (!(strat instanceof GlobalMatrixAuthorizationStrategy)) return Collections.emptyList();
@@ -2679,14 +2655,17 @@ public class RotogateManagementLink extends ManagementLink {
         if (userId != null && !userId.isEmpty()) {
             User user = User.getById(userId, false);
             if (user != null) {
+                // Create the tracking property on demand so any user can be marked - users
+                // that never went through provisioning (e.g. the bootstrap admin) have none.
                 RotogateUserProperty prop = user.getProperty(RotogateUserProperty.class);
-                if (prop != null) {
-                    prop.setPendingDeletion(true);
-                    user.addProperty(prop);
-                    user.save();
-                    LOGGER.info("User marked for deletion by " + currentUserId() + ": " + userId);
-                    RotogateAuditLog.get().logUserMarkedForDeletion(currentUserId(), userId);
+                if (prop == null) {
+                    prop = new RotogateUserProperty(null, null);
                 }
+                prop.setPendingDeletion(true);
+                user.addProperty(prop);
+                user.save();
+                LOGGER.info("User marked for deletion by " + currentUserId() + ": " + userId);
+                RotogateAuditLog.get().logUserMarkedForDeletion(currentUserId(), userId);
             }
         }
         String back = ("userStatus".equals(from)) ? "userStatus" : "staleUsers";
@@ -3257,34 +3236,63 @@ public class RotogateManagementLink extends ManagementLink {
 
         String expiresAt = toInstantString(req.getParameter("expiresAt"));
 
-        if (scope == null || scope.isEmpty()) {
-            applyRootPermissions(sid, atype, permIds, rsp, false);
-        } else {
-            Item item = Jenkins.get().getItemByFullName(scope);
-            if (item == null) {
-                rsp.sendRedirect(detailUrl(sid, atype, "error=notFound")); return;
+        // The picker can submit several "scope" values; collect the distinct item scopes.
+        String[] scopes = req.getParameterValues("scope");
+        java.util.LinkedHashSet<String> itemScopes = new java.util.LinkedHashSet<>();
+        if (scopes != null) {
+            for (String s : scopes) {
+                if (s != null && !s.trim().isEmpty()) itemScopes.add(s.trim());
             }
+        } else if (scope != null && !scope.trim().isEmpty()) {
+            itemScopes.add(scope.trim());
+        }
+
+        if (itemScopes.isEmpty()) {
+            // Global grant
+            applyRootPermissions(sid, atype, permIds, rsp, false);
+            return;
+        }
+
+        // Scoped grant - one assignment per selected item. Build and validate all first
+        // so a JIT validation failure can't leave a partial set of grants behind.
+        String authTypeStr = atype == AuthorizationType.GROUP ? "GROUP" : "USER";
+        String grantedBy = Jenkins.getAuthentication2().getName();
+        List<String> customPerms = "CUSTOM".equalsIgnoreCase(roleName)
+                ? new java.util.ArrayList<>(permIds) : null;
+        List<RotogateAssignment> toAdd = new java.util.ArrayList<>();
+        boolean anyNotFound = false;
+        for (String sc : itemScopes) {
+            Item item = Jenkins.get().getItemByFullName(sc);
+            if (item == null) { anyNotFound = true; continue; }
             String scopeType = (item instanceof com.cloudbees.hudson.plugins.folder.AbstractFolder) ? "FOLDER" : "JOB";
-            String authTypeStr = atype == AuthorizationType.GROUP ? "GROUP" : "USER";
-            String grantedAt = java.time.Instant.now().toString();
-            String grantedBy = Jenkins.getAuthentication2().getName();
-            List<String> customPerms = "CUSTOM".equalsIgnoreCase(roleName)
-                    ? new java.util.ArrayList<>(permIds) : null;
             RotogateAssignment assignment = new RotogateAssignment(
-                    sid, authTypeStr, roleName, scope, scopeType, customPerms, grantedAt, grantedBy);
+                    sid, authTypeStr, roleName, sc, scopeType,
+                    customPerms != null ? new java.util.ArrayList<>(customPerms) : null,
+                    java.time.Instant.now().toString(), grantedBy);
             assignment.setExpiresAt(expiresAt);
             applyJitFieldsFromRequest(req, assignment);
             if (assignment.isJit() && assignment.getApprovers().size() < 2) {
                 rsp.sendRedirect(detailUrl(sid, atype, "error=jitMinApprovers")); return;
             }
-            RotogateAssignmentConfig config = RotogateAssignmentConfig.get();
-            if (config != null) config.addAssignment(assignment);
-            // Ensure user can log in - Hudson.Read at global is required for any access
-            grantGlobalRead(sid, atype);
-            RotogateAuditLog audit = RotogateAuditLog.get();
-            if (audit != null) audit.logGrant(Jenkins.getAuthentication2().getName(), sid, roleName, scope, expiresAt);
-            rsp.sendRedirect(detailUrl(sid, atype, "saved=true"));
+            toAdd.add(assignment);
         }
+        if (toAdd.isEmpty()) {
+            rsp.sendRedirect(detailUrl(sid, atype, anyNotFound ? "error=notFound" : "error=noScope")); return;
+        }
+        RotogateAssignmentConfig config = RotogateAssignmentConfig.get();
+        RotogateAuditLog audit = RotogateAuditLog.get();
+        for (RotogateAssignment a : toAdd) {
+            if (config != null) {
+                // One role per (principal, scope): replace any existing grant at this scope
+                // rather than stacking a second row the revoke/edit paths can't tell apart.
+                config.removeAssignment(sid, authTypeStr, a.getScope());
+                config.addAssignment(a);
+            }
+            if (audit != null) audit.logGrant(grantedBy, sid, roleName, a.getScope(), expiresAt);
+        }
+        // Ensure user can log in - Hudson.Read at global is required for any access
+        grantGlobalRead(sid, atype);
+        rsp.sendRedirect(detailUrl(sid, atype, "saved=true"));
     }
 
     /** Typeahead endpoint - returns up to 10 users + groups whose id/name contains the query. */
@@ -3330,6 +3338,42 @@ public class RotogateManagementLink extends ManagementLink {
             remaining--;
         }
 
+        rsp.setContentType("application/json;charset=UTF-8");
+        rsp.getWriter().write("[" + String.join(",", results) + "]");
+    }
+
+    /**
+     * Typeahead endpoint for the scope picker - searches jobs and folders by full name,
+     * server-side, returning up to 50 matches. Unlike serialising every item into the page
+     * this stays cheap on large instances and finds items created after the page loaded.
+     */
+    // lgtm false positive: Read-only GET AJAX render, already guarded by checkPermission(ADMINISTER); no state mutation, so CSRF protection does not apply.
+    @SuppressWarnings("lgtm[jenkins/csrf]")
+    public void doSuggestScopeItems(StaplerRequest2 req, StaplerResponse2 rsp) throws Exception {
+        Jenkins.get().checkPermission(Jenkins.ADMINISTER);
+        String q = req.getParameter("q");
+        if (q == null) q = "";
+        String lq = q.toLowerCase().trim();
+        final int limit = 50;
+
+        List<String> results = new ArrayList<>();
+        try {
+            List<String[]> items = new ArrayList<>();
+            for (AbstractFolder<?> folder : Jenkins.get().getAllItems(AbstractFolder.class)) {
+                items.add(new String[]{folder.getFullName(), "folder"});
+            }
+            for (Job<?, ?> job : Jenkins.get().getAllItems(Job.class)) {
+                items.add(new String[]{job.getFullName(), "job"});
+            }
+            items.sort((a, b) -> a[0].compareToIgnoreCase(b[0]));
+            for (String[] it : items) {
+                if (results.size() >= limit) break;
+                if (!lq.isEmpty() && !it[0].toLowerCase().contains(lq)) continue;
+                results.add("{\"path\":\"" + jsonEsc(it[0]) + "\",\"type\":\"" + it[1] + "\"}");
+            }
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to search scope items", e);
+        }
         rsp.setContentType("application/json;charset=UTF-8");
         rsp.getWriter().write("[" + String.join(",", results) + "]");
     }

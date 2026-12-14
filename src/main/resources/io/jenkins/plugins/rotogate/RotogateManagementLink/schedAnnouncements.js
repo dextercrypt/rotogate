@@ -94,7 +94,7 @@
     enLab.appendChild(en);
     enLab.appendChild(document.createTextNode("Enabled"));
     meta.appendChild(enLab);
-    var rm = el("button", "jenkins-button jenkins-button--small rg-sched-rm", { type: "button" });
+    var rm = el("button", "jenkins-button rg-sched-rm", { type: "button" });
     rm.textContent = "Remove";
     rm.addEventListener("click", function () { row.remove(); changed(); });
     meta.appendChild(rm);

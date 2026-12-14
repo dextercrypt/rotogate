@@ -42,22 +42,16 @@ var auCurrentType = 'NATIVE';
 var auUserFound = false;
 
 function openAddUserDrawer() {
-  var d = document.getElementById('addUserDrawer');
-  d.style.display = 'flex';
-  setTimeout(function() { d.style.right = '0'; }, 10);
-  document.getElementById('drawerBackdrop').style.display = '';
+  document.getElementById('addUserDrawer').style.display = 'flex';
+  document.getElementById('drawerBackdrop').style.display = 'block';
   document.body.style.overflow = 'hidden';
   auReset();
-  setTimeout(function() { document.getElementById('auSid').focus(); }, 120);
+  setTimeout(function() { document.getElementById('auSid').focus(); }, 60);
 }
 
 function closeAddUserDrawer() {
-  var d = document.getElementById('addUserDrawer');
-  d.style.right = '-500px';
-  setTimeout(function() {
-    d.style.display = 'none';
-    document.getElementById('drawerBackdrop').style.display = 'none';
-  }, 270);
+  document.getElementById('addUserDrawer').style.display = 'none';
+  document.getElementById('drawerBackdrop').style.display = 'none';
   document.body.style.overflow = '';
 }
 
@@ -211,14 +205,6 @@ function oamWireEvents() {
   document.querySelectorAll('.user-row').forEach(function(el) {
     el.addEventListener('click', function() { gotoDetail(this); });
   });
-  // Manage buttons inside each row
-  document.querySelectorAll('.js-rg-manage').forEach(function(el) {
-    el.addEventListener('click', function(event) {
-      event.stopPropagation();
-      gotoDetail(this.closest('tr'));
-    });
-  });
-
   // Create Role buttons (header + empty state)
   document.querySelectorAll('.js-rg-create-role').forEach(function(el) {
     el.addEventListener('click', function() { showRoleForm(null, null, null); });

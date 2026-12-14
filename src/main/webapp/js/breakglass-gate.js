@@ -66,12 +66,13 @@
 
     function managedBanner() {
       var b = document.createElement("div");
-      b.style.cssText = "padding:10px 14px;background:#fff8e1;border:1px solid #ffcc02;border-radius:6px;margin-bottom:6px;font-size:13px;color:#795600;display:flex;align-items:center;justify-content:space-between;gap:8px;";
+      b.className = "jenkins-alert jenkins-alert-warning";
+      b.style.cssText = "margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;";
       b.innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;">' + BOLT_SVG +
         '<span><strong>Managed by Rotogate</strong> - Authorization table is managed automatically. ' +
         'Configure access via <strong>Manage Jenkins &rarr; Rotogate &rarr; Access Management</strong>.</span></div>' +
-        '<button type="button" id="rotogate-bg-open" style="white-space:nowrap;padding:6px 12px;border:1px solid #dc3545;border-radius:4px;background:var(--card-background, #fff);color:#dc3545;cursor:pointer;font-size:12px;font-weight:600;">Emergency Override</button>';
+        '<button type="button" id="rotogate-bg-open" class="jenkins-button jenkins-!-destructive-color" style="white-space:nowrap;">Emergency Override</button>';
       return b;
     }
 
@@ -87,12 +88,13 @@
       var c = findContainer();
       if (!c) return;
       var b = document.createElement("div");
-      b.style.cssText = "padding:10px 14px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;margin-bottom:6px;font-size:13px;color:#856404;display:flex;align-items:center;justify-content:space-between;gap:8px;";
+      b.className = "jenkins-alert jenkins-alert-warning";
+      b.style.cssText = "margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;";
       b.innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;">' + LOCK_SVG_SM +
         '<span><strong>Emergency Override Active</strong> - Authorization table is unlocked. ' +
         'Expires in <strong id="rotogate-timer">--:--</strong>.</span></div>' +
-        '<button type="button" id="rotogate-bg-end" style="white-space:nowrap;padding:6px 12px;border:1px solid #856404;border-radius:4px;background:var(--card-background, #fff);color:#856404;cursor:pointer;font-size:12px;font-weight:600;">End Override Now</button>';
+        '<button type="button" id="rotogate-bg-end" class="jenkins-button" style="white-space:nowrap;">End Override Now</button>';
       wrapWithBanner(c, false, b);
       function tick() {
         var rem = Math.max(0, expiry - Date.now());

@@ -1,5 +1,5 @@
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:dd="/lib/layout/dropdowns">
   <l:layout permission="${app.ADMINISTER}" title="Rotogate - User Status" norefresh="true">
     <l:side-panel><st:include page="sidepanel.jelly"/></l:side-panel>
     <l:main-panel>
@@ -139,18 +139,17 @@
                       <j:otherwise>
                         <div class="us-login">
                           <span class="us-login-time">${u.relativeLastLoginAt}</span>
-                          <span class="us-tipwrap">
-                            <span class="us-tipicon">i</span>
-                            <span class="us-tipbox">
-                              <strong>${u.formattedLastLoginAt}</strong>
-                              <j:if test="${u.entraUpn != null and u.entraUpn != ''}"><br/>${u.entraUpn}</j:if>
-                              <j:if test="${u.latestEvent != null}">
-                                <br/>${u.latestEvent.browser} · ${u.latestEvent.os}
-                                <br/>${u.latestEvent.ipAddress}
-                                <br/>via ${u.latestEvent.method}
-                              </j:if>
-                            </span>
-                          </span>
+                          <j:set var="loginTooltip">
+                            <strong>${u.formattedLastLoginAt}</strong>
+                            <j:if test="${u.entraUpn != null and u.entraUpn != ''}"><br/>${u.entraUpn}</j:if>
+                            <j:if test="${u.latestEvent != null}">
+                              <br/>${u.latestEvent.browser} · ${u.latestEvent.os}
+                              <br/>${u.latestEvent.ipAddress}
+                              <br/>via ${u.latestEvent.method}
+                            </j:if>
+                          </j:set>
+                          <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
+                                  class="icon-sm jenkins-!-text-color-secondary" htmlTooltip="${loginTooltip}"/>
                         </div>
                         <j:if test="${!u.neverTriggered}">
                           <div class="us-muted us-small">&#9654; ${u.relativeLastJobTriggeredAt}</div>
@@ -182,77 +181,70 @@
                     </j:if>
                   </td>
 
-                  <!-- Actions: kebab ··· menu -->
+                  <!-- Actions: built-in Jenkins overflow menu -->
                   <td class="us-td js-us-stop" style="text-align:right;padding-right:12px;">
-                    <div class="us-kebab-wrap">
-                      <button class="us-kebab-btn" title="Actions">&#8942;</button>
-                      <div class="us-menu">
-                        <a class="us-menu-item" href="userOverview?userId=${u.userId}">
-                          <l:icon src="symbol-person plugin-ionicons-api" class="icon-sm"/>
-                          User Overview
-                        </a>
-                        <a class="us-menu-item" href="checkAccess?sid=${u.userId}&amp;type=USER">
-                          <l:icon src="symbol-eye plugin-ionicons-api" class="icon-sm"/>
-                          Check Access
-                        </a>
-                        <div class="us-menu-divider"></div>
-                        <j:choose>
-                          <j:when test="${isGroupManaged}">
-                            <span class="us-menu-item us-menu-disabled" title="Managed via Azure Entra group - remove from group in Azure to revoke access">
-                              <l:icon src="symbol-people plugin-ionicons-api" class="icon-sm"/>
+                    <l:overflowButton tooltip="Actions">
+                      <dd:item href="userOverview?userId=${u.userId}" icon="symbol-person-outline plugin-ionicons-api" text="User Overview"/>
+                      <dd:item href="checkAccess?sid=${u.userId}&amp;type=USER" icon="symbol-eye-outline plugin-ionicons-api" text="Check Access"/>
+                      <dd:separator/>
+                      <j:choose>
+                        <j:when test="${isGroupManaged}">
+                          <dd:custom>
+                            <span class="jenkins-dropdown__item" aria-disabled="true"
+                                  title="Managed via Azure Entra group - remove from group in Azure to revoke access">
+                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-people-outline plugin-ionicons-api"/></span>
                               Group managed
                             </span>
-                          </j:when>
-                          <j:when test="${isProtected}">
-                            <span class="us-menu-item us-menu-disabled" title="Protected - remove protection first on the Protected Users page">
-                              <l:icon src="symbol-lock-closed plugin-ionicons-api" class="icon-sm"/>
+                          </dd:custom>
+                        </j:when>
+                        <j:when test="${isProtected}">
+                          <dd:custom>
+                            <span class="jenkins-dropdown__item" aria-disabled="true"
+                                  title="Protected - remove protection first on the Protected Users page">
+                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-lock-closed-outline plugin-ionicons-api"/></span>
                               Protected
                             </span>
-                          </j:when>
-                          <j:otherwise>
-                            <!-- orphanedGroup = auto-marked because removed from Azure group -->
-                            <j:set var="orphanedGroup" value="${u.pendingDeletion and u.provisioningSource == 'VIA_ENTRA_GROUP' and !u.activeGroupUser}"/>
-                            <j:choose>
-                              <j:when test="${u.pendingDeletion and !orphanedGroup}">
-                                <!-- Manually marked INDIVIDUAL - allow unmark -->
-                                <button class="us-menu-item us-menu-warn js-us-unmark"
-                                        data-userid="${u.userId}"
-                                        data-crumb-field="${app.crumbRequestField}"
-                                        data-crumb-value="${app.crumb}">
-                                  <l:icon src="symbol-arrow-undo plugin-ionicons-api" class="icon-sm"/>
+                          </dd:custom>
+                        </j:when>
+                        <j:otherwise>
+                          <!-- orphanedGroup = auto-marked because removed from Azure group -->
+                          <j:set var="orphanedGroup" value="${u.pendingDeletion and u.provisioningSource == 'VIA_ENTRA_GROUP' and !u.activeGroupUser}"/>
+                          <j:choose>
+                            <j:when test="${u.pendingDeletion and !orphanedGroup}">
+                              <dd:custom>
+                                <button type="button" class="jenkins-dropdown__item js-us-unmark" data-userid="${u.userId}">
+                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-arrow-undo-outline plugin-ionicons-api"/></span>
                                   Remove Deletion Mark
                                 </button>
-                              </j:when>
-                              <j:when test="${orphanedGroup}">
-                                <!-- Orphaned group account - grayed + instant CSS tooltip -->
-                                <span class="us-menu-item us-menu-disabled us-menu-tipped">
-                                  <l:icon src="symbol-arrow-undo plugin-ionicons-api" class="icon-sm"/>
+                              </dd:custom>
+                            </j:when>
+                            <j:when test="${orphanedGroup}">
+                              <dd:custom>
+                                <span class="jenkins-dropdown__item" aria-disabled="true"
+                                      title="Re-provision as Individual user to restore access">
+                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-arrow-undo-outline plugin-ionicons-api"/></span>
                                   Remove Deletion Mark
-                                  <span class="us-menu-tipbox">Re-provision as Individual user to restore access</span>
                                 </span>
-                              </j:when>
-                              <j:otherwise>
-                                <!-- Not marked yet - allow manual mark -->
-                                <button class="us-menu-item us-menu-warn js-us-mark"
-                                        data-userid="${u.userId}"
-                                        data-crumb-field="${app.crumbRequestField}"
-                                        data-crumb-value="${app.crumb}">
-                                  <l:icon src="symbol-warning plugin-ionicons-api" class="icon-sm"/>
+                              </dd:custom>
+                            </j:when>
+                            <j:otherwise>
+                              <dd:custom>
+                                <button type="button" class="jenkins-dropdown__item jenkins-!-warning-color js-us-mark" data-userid="${u.userId}">
+                                  <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-warning-outline plugin-ionicons-api"/></span>
                                   Mark for Deletion
                                 </button>
-                              </j:otherwise>
-                            </j:choose>
-                            <button class="us-menu-item us-menu-danger js-us-delete"
-                                    data-userid="${u.userId}"
-                                    data-crumb-field="${app.crumbRequestField}"
-                                    data-crumb-value="${app.crumb}">
-                              <l:icon src="symbol-trash plugin-ionicons-api" class="icon-sm"/>
+                              </dd:custom>
+                            </j:otherwise>
+                          </j:choose>
+                          <dd:custom>
+                            <button type="button" class="jenkins-dropdown__item jenkins-!-destructive-color js-us-delete" data-userid="${u.userId}">
+                              <span class="jenkins-dropdown__item__icon"><l:icon src="symbol-trash plugin-ionicons-api"/></span>
                               Delete Now
                             </button>
-                          </j:otherwise>
-                        </j:choose>
-                      </div>
-                    </div>
+                          </dd:custom>
+                        </j:otherwise>
+                      </j:choose>
+                    </l:overflowButton>
                   </td>
                 </tr>
               </j:forEach>
@@ -283,7 +275,7 @@
           </div>
           <div class="us-modal-ftr">
             <button type="button" class="jenkins-button" id="usDCancel">Cancel</button>
-            <button type="button" class="jenkins-button jenkins-button--danger" id="usDBtn" disabled="true">Delete</button>
+            <button type="button" class="jenkins-button jenkins-!-destructive-color" id="usDBtn" disabled="true">Delete</button>
           </div>
         </div>
       </div>
@@ -313,8 +305,6 @@
       <form id="usDForm" method="post" action="deleteUser" style="display:none;">
         <input type="hidden" name="userId" id="usDUser"/>
         <input type="hidden" name="from"   value="userStatus"/>
-        <input type="hidden" id="usDCF"/>
-        <input type="hidden" id="usDCV"/>
       </form>
 
 

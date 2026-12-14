@@ -1,11 +1,11 @@
 /*
  * Group-detail page behaviour: add/edit access panels, expiry hints, and the
- * scope-picker modal (tree + search).
+ * scope-picker modal (server-side search + multi-select).
  * Loaded as a Jenkins adjunct: <st:adjunct includes="io.jenkins.plugins.rotogate.RotogateManagementLink.groupDetailAssets"/>
  * Externalised from groupDetail.jelly's inline <script> for CSP compliance (Jenkins hosting).
- * The one dynamic value (the scope list JSON) is read from a
- * <script type="application/json" id="udxScopeData"> island in the page, since a
- * static adjunct is cached and cannot contain Jelly EL expressions.
+ * The picker searches jobs/folders server-side via the suggestScopeItems endpoint; its
+ * base URL is read from #udxScopeBoot's data-* attribute, since a static adjunct is cached
+ * and cannot contain Jelly EL expressions.
  * Functions stay global because the jelly's onclick handlers call them.
  */
 function udxShowAdd() {
@@ -56,23 +56,34 @@ function udxScopeChange(val) {
   var itemDiv=document.getElementById('udxItemInput');
   var scopeVal=document.getElementById('udxScopeValue');
   var globalHid=document.getElementById('udxScopeGlobal');
-  if (val==='item') { itemDiv.style.display=''; scopeVal.setAttribute('name','scope'); globalHid.removeAttribute('name'); }
-  else { itemDiv.style.display='none'; globalHid.setAttribute('name','scope'); scopeVal.removeAttribute('name'); }
+  scopeVal.removeAttribute('name');  // add mode submits via the injected #udxScopeInputs
+  if (val==='item') {
+    itemDiv.style.display='';
+    globalHid.removeAttribute('name');
+    udxApplyScopeInputs();           // (re)build hidden scope inputs from the current selection
+  } else {
+    itemDiv.style.display='none';
+    globalHid.setAttribute('name','scope');
+    document.getElementById('udxScopeInputs').innerHTML='';  // don't submit item scopes when global
+  }
 }
 
-var udxScopeItems = [];
-var udxScopeTree=null; var udxPending=null; var udxArrowIdx=-1;
+// --- Scope picker modal (server-side search + multi-select) ---
+var udxSelected = [];           // [{path, type}, ...] current multi-selection
+var udxScopeSuggestBase = '';   // set from #udxScopeBoot in init
+var udxArrowIdx    = -1;
+var udxSearchTimer = null;
+var udxFetchSeq    = 0;
+var udxScopeXhr    = null;
 // House-style inline SVG icons for the scope picker (replace emoji; currentColor = theme-aware).
 var UDX_IC_FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
 var UDX_IC_JOB    = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>';
-function udxBuildTree(items) {
-  var root={};
-  items.forEach(function(item){ var parts=item.path.split('/'); var node=root; var cur=''; parts.forEach(function(part){ cur=cur?cur+'/'+part:part; if(!node[part])node[part]={_path:cur,_type:item.type,_children:{}}; node=node[part]._children; }); });
-  return root;
-}
+
+function udxSelectedPaths() { return udxSelected.map(function(s){ return s.path; }); }
+function udxIsSelected(path) { return udxSelectedPaths().indexOf(path) >= 0; }
+
 function udxModalOpen() {
-  if(!udxScopeTree) udxScopeTree=udxBuildTree(udxScopeItems);
-  udxPending=document.getElementById('udxScopeValue').value||null; udxArrowIdx=-1;
+  udxArrowIdx = -1;
   var modal=document.getElementById('udxScopeModal'); modal.style.opacity='1'; modal.style.pointerEvents='auto';
   var box=modal.querySelector('[data-modal-box]');
   if(box){ var btn=document.getElementById('udxScopeBtn'); if(btn){var r=btn.getBoundingClientRect();box.style.setProperty('--genie-dx',(r.left+r.width/2-window.innerWidth/2).toFixed(1)+'px');box.style.setProperty('--genie-dy',(r.top+r.height/2-window.innerHeight/2).toFixed(1)+'px');} box.style.animation='none';box.offsetHeight;box.style.animation='udxModalIn 0.45s cubic-bezier(0.34,1.56,0.64,1)'; }
@@ -85,69 +96,140 @@ function udxModalClose() {
   if(box){var btn=document.getElementById('udxScopeBtn');if(btn){var r=btn.getBoundingClientRect();box.style.setProperty('--genie-dx',(r.left+r.width/2-window.innerWidth/2).toFixed(1)+'px');box.style.setProperty('--genie-dy',(r.top+r.height/2-window.innerHeight/2).toFixed(1)+'px');}box.style.animation='udxModalOut 0.28s ease-in forwards';setTimeout(function(){modal.style.opacity='0';},240);}else{modal.style.opacity='0';}
 }
 function udxModalConfirm() {
-  if(!udxPending) return;
-  var selItem=udxScopeItems.find(function(i){return i.path===udxPending;});
-  document.getElementById('udxScopeValue').value=udxPending;
-  document.getElementById('udxScopeLbl').textContent=udxPending; document.getElementById('udxScopeLbl').style.color='inherit';
-  document.getElementById('udxScopeIcon').innerHTML=(selItem&&selItem.type==='folder')?UDX_IC_FOLDER:UDX_IC_JOB;
-  document.getElementById('udxScopeClear').style.display='inline-flex'; udxModalClose();
+  if(!udxSelected.length) return;
+  udxApplyScopeInputs();
+  udxModalClose();
+}
+
+// Rebuild the hidden "scope" inputs (one per selected item) and the picker button label.
+function udxApplyScopeInputs() {
+  var cont=document.getElementById('udxScopeInputs');
+  cont.innerHTML='';
+  udxSelected.forEach(function(s){
+    var inp=document.createElement('input');
+    inp.type='hidden'; inp.name='scope'; inp.value=s.path;
+    cont.appendChild(inp);
+  });
+  var lbl=document.getElementById('udxScopeLbl');
+  var icon=document.getElementById('udxScopeIcon');
+  var clr=document.getElementById('udxScopeClear');
+  if(udxSelected.length===1){
+    lbl.textContent=udxSelected[0].path; lbl.style.color='inherit';
+    icon.innerHTML=udxSelected[0].type==='folder'?UDX_IC_FOLDER:UDX_IC_JOB;
+    clr.style.display='inline-flex';
+  }else if(udxSelected.length>1){
+    lbl.textContent=udxSelected.length+' items selected'; lbl.style.color='inherit';
+    icon.innerHTML=UDX_IC_FOLDER;
+    clr.style.display='inline-flex';
+  }else{
+    lbl.textContent='Select jobs or folders…'; lbl.style.color='#aaa';
+    icon.innerHTML=UDX_IC_FOLDER;
+    clr.style.display='none';
+  }
+  document.getElementById('udxScopeValue').value=udxSelectedPaths().join(',');
 }
 function udxScopeClearFn() {
-  document.getElementById('udxScopeValue').value=''; document.getElementById('udxScopeLbl').textContent='Select a job or folder…'; document.getElementById('udxScopeLbl').style.color='#aaa'; document.getElementById('udxScopeIcon').innerHTML=UDX_IC_FOLDER; document.getElementById('udxScopeClear').style.display='none'; udxPending=null;
+  udxSelected=[];
+  udxApplyScopeInputs();
 }
 function udxModalKey(e) {
   if(e.key==='Escape'){udxModalClose();return;}
-  var rows=Array.from(document.querySelectorAll('.udx-mrow')); if(!rows.length) return;
+  var rows=Array.prototype.slice.call(document.querySelectorAll('.udx-mrow')); if(!rows.length) return;
   if(e.key==='ArrowDown'){e.preventDefault();udxArrowIdx=Math.min(udxArrowIdx+1,rows.length-1);udxArrowFocus(rows);}
   else if(e.key==='ArrowUp'){e.preventDefault();udxArrowIdx=Math.max(udxArrowIdx-1,0);udxArrowFocus(rows);}
-  else if(e.key==='Enter'){if(udxArrowIdx>=0&&rows[udxArrowIdx])udxModalPick(rows[udxArrowIdx].getAttribute('data-path'));else if(udxPending)udxModalConfirm();}
+  else if(e.key==='Enter'){e.preventDefault();if(udxArrowIdx>=0&&rows[udxArrowIdx])rows[udxArrowIdx].click();else if(udxSelected.length)udxModalConfirm();}
 }
-function udxArrowFocus(rows){ rows.forEach(function(r,i){var f=i===udxArrowIdx;var s=r.getAttribute('data-path')===udxPending;r.style.background=f?'var(--rg-info-bg)':(s?'var(--rg-info-bg)':'');r.style.outline=f?'2px solid var(--blue)':'none';}); if(rows[udxArrowIdx])rows[udxArrowIdx].scrollIntoView({block:'nearest'}); }
-function udxModalPick(path){ udxPending=path;udxArrowIdx=-1;udxModalFooter();document.querySelectorAll('.udx-mrow').forEach(function(r){var s=r.getAttribute('data-path')===path;r.style.background=s?'var(--rg-info-bg)':'';r.style.fontWeight=s?'600':'';r.style.color=s?'var(--rg-info-fg)':'';r.style.outline='none';r.style.borderLeftColor=s?'var(--blue)':'transparent';}); }
-function udxModalFooter(){ var lbl=document.getElementById('udxModalLbl');var btn=document.getElementById('udxModalOk'); if(udxPending){lbl.textContent=udxPending;lbl.style.color='var(--text-color)';btn.removeAttribute('disabled');}else{lbl.textContent='Nothing selected';lbl.style.color='#aaa';btn.setAttribute('disabled','disabled');} }
+function udxArrowFocus(rows){ rows.forEach(function(r,i){r.style.outline=(i===udxArrowIdx)?'2px solid var(--blue)':'none';}); if(rows[udxArrowIdx])rows[udxArrowIdx].scrollIntoView({block:'nearest'}); }
+
+// Toggle an item in/out of the selection and restyle its row + footer.
+function udxModalToggle(item,row){
+  var i=udxSelectedPaths().indexOf(item.path);
+  if(i>=0) udxSelected.splice(i,1);
+  else udxSelected.push({path:item.path,type:item.type});
+  udxStyleRow(row,udxIsSelected(item.path));
+  udxModalFooter();
+}
+function udxStyleRow(row,sel){
+  row.style.background=sel?'var(--rg-info-bg)':'';
+  row.style.borderLeftColor=sel?'var(--blue)':'transparent';
+  var chk=row.querySelector('.udx-mcheck');
+  if(chk){
+    chk.className='udx-mcheck'+(sel?' udx-mcheck--on':'');
+    chk.innerHTML=sel?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'';
+  }
+}
+function udxModalFooter(){
+  var lbl=document.getElementById('udxModalLbl');var btn=document.getElementById('udxModalOk');
+  var n=udxSelected.length;
+  if(n===0){lbl.textContent='Nothing selected';lbl.style.color='#aaa';btn.setAttribute('disabled','disabled');}
+  else{lbl.textContent=(n===1)?udxSelected[0].path:(n+' items selected');lbl.style.color='var(--text-color)';btn.removeAttribute('disabled');}
+}
+// Debounced, server-side search. Fetches matches fresh on every keystroke so large
+// instances aren't serialised into the page and newly-created items are findable.
 function udxModalFilter(q) {
-  var body=document.getElementById('udxModalBody');body.innerHTML='';udxArrowIdx=-1;
-  if(!q){udxModalRenderTree(udxScopeTree,body,0);return;}
-  var lq=q.toLowerCase(); var hits=udxScopeItems.filter(function(i){return i.path.toLowerCase().indexOf(lq)>=0;});
-  if(!hits.length){body.innerHTML='<div style="padding:48px;text-align:center;color:#ccc;font-size:0.9em;">No matching jobs or folders</div>';return;}
-  hits.forEach(function(item){
-    var path=item.path;var parts=path.split('/');var name=parts[parts.length-1];var parent=parts.length>1?parts.slice(0,-1).join('/'):'';var sel=path===udxPending;
-    var row=document.createElement('div');row.className='udx-mrow';row.setAttribute('data-path',path);
-    row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 24px;cursor:pointer;border-left:4px solid transparent;transition:background 0.12s;'+(sel?'background:var(--rg-info-bg);border-left-color:var(--blue);':'');
-    row.onmouseenter=function(){if(this.getAttribute('data-path')!==udxPending)this.style.background='var(--rg-neutral-bg)';};
-    row.onmouseleave=function(){if(this.getAttribute('data-path')!==udxPending)this.style.background='';};
-    var iconEl=document.createElement('span');iconEl.style.cssText='flex-shrink:0;display:inline-flex;';
-    iconEl.innerHTML=item.type==='folder'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning-color)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="var(--blue)" stroke="none"><polygon points="6,3 20,12 6,21"/></svg>';
-    var textEl=document.createElement('div');textEl.style.cssText='display:flex;flex-direction:column;gap:2px;min-width:0;';
-    var nameEl=document.createElement('div');nameEl.style.cssText='font-size:0.93em;font-weight:'+(sel?'700':'500')+';color:'+(sel?'var(--rg-info-fg)':'var(--text-color)')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-    var lo=name.toLowerCase().indexOf(lq);
-    if(lo>=0)nameEl.innerHTML=name.substring(0,lo)+'<mark style="background:rgba(26,115,232,0.15);color:var(--rg-info-fg);border-radius:2px;padding:0 2px;">'+name.substring(lo,lo+q.length)+'</mark>'+name.substring(lo+q.length);
-    else nameEl.textContent=name;
-    if(parent){var pe=document.createElement('div');pe.style.cssText='font-size:0.78em;color:#bbb;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';pe.textContent=parent;textEl.appendChild(nameEl);textEl.appendChild(pe);}else textEl.appendChild(nameEl);
-    row.appendChild(iconEl);row.appendChild(textEl);row.onclick=function(){udxModalPick(path);};body.appendChild(row);
-  });
+  if(udxSearchTimer) clearTimeout(udxSearchTimer);
+  udxArrowIdx=-1;
+  var seq=++udxFetchSeq;
+  udxSearchTimer=setTimeout(function(){
+    if(udxScopeXhr) udxScopeXhr.abort();
+    udxScopeXhr=new XMLHttpRequest();
+    udxScopeXhr.open('GET',udxScopeSuggestBase+'?q='+encodeURIComponent(q),true);
+    udxScopeXhr.onload=function(){
+      if(seq!==udxFetchSeq) return;  // a newer query already fired
+      var items=[];
+      if(udxScopeXhr.status===200){ try{ items=JSON.parse(udxScopeXhr.responseText)||[]; }catch(e){ items=[]; } }
+      udxModalRenderResults(items,q);
+    };
+    udxScopeXhr.onerror=function(){
+      if(seq!==udxFetchSeq) return;
+      document.getElementById('udxModalBody').innerHTML='<div style="padding:40px;text-align:center;color:#ccc;font-size:0.9em;">Could not load jobs and folders</div>';
+    };
+    udxScopeXhr.send();
+  },160);
 }
-function udxModalRenderTree(nodeMap,container,depth) {
-  Object.keys(nodeMap).sort(function(a,b){return a.toLowerCase().localeCompare(b.toLowerCase());}).forEach(function(key){
-    var n=nodeMap[key];var hasKids=Object.keys(n._children).length>0;var sel=n._path===udxPending;var pad=20+depth*20;
-    var row=document.createElement('div');row.className='udx-mrow';row.setAttribute('data-path',n._path);
-    row.style.cssText='display:flex;align-items:center;gap:8px;padding:10px 20px 10px '+pad+'px;cursor:pointer;font-size:0.93em;border-left:4px solid transparent;transition:background 0.12s;'+(sel?'background:var(--rg-info-bg);font-weight:600;color:var(--rg-info-fg);border-left-color:var(--blue);':'');
-    row.onmouseenter=function(){if(this.getAttribute('data-path')!==udxPending)this.style.background='var(--rg-neutral-bg)';};
-    row.onmouseleave=function(){if(this.getAttribute('data-path')!==udxPending)this.style.background=sel?'var(--rg-info-bg)':'';};
-    if(hasKids){
-      var arr=document.createElement('span');arr.style.cssText='width:18px;height:18px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.15s;color:#bbb;';arr.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 2l4 3-4 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      var kids=document.createElement('div');var se=udxPending&&(udxPending===n._path||udxPending.indexOf(n._path+'/')===0);kids.style.display=se?'':'none';if(se)arr.style.transform='rotate(90deg)';
-      arr.onclick=function(e){e.stopPropagation();var open=kids.style.display!=='none';kids.style.display=open?'none':'';arr.style.transform=open?'':'rotate(90deg)';};
-      var icon=document.createElement('span');icon.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warning-color)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>';icon.style.cssText='flex-shrink:0;display:inline-flex;';
-      var lbl=document.createElement('span');lbl.textContent=key;lbl.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-      row.appendChild(arr);row.appendChild(icon);row.appendChild(lbl);row.onclick=function(){udxModalPick(n._path);};container.appendChild(row);udxModalRenderTree(n._children,kids,depth+1);container.appendChild(kids);
-    }else{
-      var spacer=document.createElement('span');spacer.style.cssText='width:18px;flex-shrink:0;';
-      var icon=document.createElement('span');icon.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="var(--blue)" stroke="none"><polygon points="6,3 20,12 6,21"/></svg>';icon.style.cssText='flex-shrink:0;display:inline-flex;';
-      var lbl=document.createElement('span');lbl.textContent=key;lbl.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-      row.appendChild(spacer);row.appendChild(icon);row.appendChild(lbl);row.onclick=function(){udxModalPick(n._path);};container.appendChild(row);
-    }
-  });
+function udxModalRenderResults(items,q){
+  var body=document.getElementById('udxModalBody');body.innerHTML='';
+  var lq=q.toLowerCase();
+  var countBar=document.createElement('div');
+  countBar.style.cssText='padding:8px 24px 4px;font-size:0.75em;color:#bbb;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;';
+  countBar.textContent=items.length+(items.length===1?' result':' results')+(items.length>=50?' - refine to see more':'');
+  body.appendChild(countBar);
+  if(!items.length){
+    var none=document.createElement('div');
+    none.style.cssText='padding:40px;text-align:center;color:#ccc;font-size:0.9em;';
+    none.textContent=q?'No matching jobs or folders':'No jobs or folders yet';
+    body.appendChild(none); return;
+  }
+  items.forEach(function(item){ body.appendChild(udxBuildResultRow(item,q,lq)); });
+}
+function udxBuildResultRow(item,q,lq){
+  var path=item.path;var isFolder=item.type==='folder';
+  var parts=path.split('/');var name=parts[parts.length-1];var parent=parts.length>1?parts.slice(0,-1).join('/'):'';
+  var sel=udxIsSelected(path);
+  var row=document.createElement('div');row.className='udx-mrow';row.setAttribute('data-path',path);
+  row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 24px;cursor:pointer;border-left:4px solid transparent;transition:background 0.12s;'+(sel?'background:var(--rg-info-bg);border-left-color:var(--blue);':'');
+  row.onmouseenter=function(){if(!udxIsSelected(path))this.style.background='var(--rg-neutral-bg)';};
+  row.onmouseleave=function(){if(!udxIsSelected(path))this.style.background='';};
+  var chk=document.createElement('span');
+  chk.className='udx-mcheck'+(sel?' udx-mcheck--on':'');
+  if(sel)chk.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var iconEl=document.createElement('span');iconEl.style.cssText='flex-shrink:0;display:inline-flex;';
+  iconEl.innerHTML=isFolder?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning-color)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="var(--blue)" stroke="none"><polygon points="6,3 20,12 6,21"/></svg>';
+  var textEl=document.createElement('div');textEl.style.cssText='display:flex;flex-direction:column;gap:2px;min-width:0;';
+  var nameEl=document.createElement('div');nameEl.style.cssText='font-size:0.93em;font-weight:500;color:var(--text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+  var lo=lq?name.toLowerCase().indexOf(lq):-1;
+  if(lo>=0){
+    nameEl.appendChild(document.createTextNode(name.substring(0,lo)));
+    var mk=document.createElement('mark');mk.style.cssText='background:rgba(26,115,232,0.15);color:var(--rg-info-fg);border-radius:2px;padding:0 2px;';
+    mk.textContent=name.substring(lo,lo+q.length);
+    nameEl.appendChild(mk);
+    nameEl.appendChild(document.createTextNode(name.substring(lo+q.length)));
+  }else{ nameEl.textContent=name; }
+  textEl.appendChild(nameEl);
+  if(parent){var pe=document.createElement('div');pe.style.cssText='font-size:0.78em;color:#bbb;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';pe.textContent=parent;textEl.appendChild(pe);}
+  row.appendChild(chk);row.appendChild(iconEl);row.appendChild(textEl);
+  row.onclick=function(){udxModalToggle(item,row);};
+  return row;
 }
 
 // Wire all former inline on* handlers (CSP compliance). Runs once at DOM ready.
@@ -211,9 +293,10 @@ function udxWireGroupDetail() {
 }
 
 function udxInitGroupDetail() {
-  // Dynamic scope list is served as a JSON island in the page (no EL in this cached adjunct).
-  var dataEl = document.getElementById('udxScopeData');
-  if (dataEl) { try { udxScopeItems = JSON.parse(dataEl.textContent); } catch (e) { udxScopeItems = []; } }
+  // The picker searches server-side; the endpoint base lives on #udxScopeBoot
+  // (no EL in this cached adjunct, so it's read from a data-* attribute).
+  var boot = document.getElementById('udxScopeBoot');
+  if (boot) udxScopeSuggestBase = boot.getAttribute('data-scope-suggest-base') || '';
 
   udxWireGroupDetail();
 

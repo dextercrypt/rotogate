@@ -13,7 +13,7 @@
 
       <l:app-bar title="Access Management"/>
 
-      <div style="padding:0 16px 60px;">
+      <div>
 
         <!-- Flash -->
         <j:if test="${request2.getParameter('saved') == 'true'}">
@@ -71,10 +71,19 @@
         <!-- ===== TAB: USERS ===== -->
         <div id="tabPanelUsers">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:8px;background:var(--rg-card-bg);border:1px solid var(--panel-border-color,var(--rg-card-border));border-radius:6px;padding:6px 12px;min-width:220px;">
-              <l:icon src="symbol-search plugin-ionicons-api" class="icon-xs"/>
-              <input id="oamSearch" type="text" placeholder="Search users and groups…"
-                     style="border:none;outline:none;background:transparent;font-size:0.88em;color:var(--text-color,#333);width:180px;"/>
+            <div class="jenkins-search">
+              <div class="jenkins-search__icon">
+                <l:icon src="symbol-search"/>
+              </div>
+              <input id="oamSearch"
+                     style="width: 250px;"
+                     class="jenkins-input jenkins-search__input"
+                     placeholder="Search users and groups…"
+                     type="search"
+                     autocomplete="off"
+                     autocorrect="off"
+                     autocapitalize="off"
+                     spellcheck="false"/>
             </div>
             <j:if test="${it.rotogateActive}">
               <button type="button"
@@ -147,8 +156,8 @@
                           </j:choose>
                         </td>
                         <td style="text-align:right;">
-                          <button type="button"
-                                  class="jenkins-button js-rg-manage" style="padding:3px 10px">Manage</button>
+                          <l:icon src="symbol-chevron-forward plugin-ionicons-api"
+                                  class="icon-sm jenkins-!-text-color-secondary"/>
                         </td>
                       </tr>
                     </j:forEach>
@@ -288,23 +297,17 @@
 
       </div>
 
-      <!-- Add User Drawer -->
-      <div id="drawerBackdrop" class="js-rg-close-drawer"
-           style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:9998;"></div>
+      <!-- Add User dialog -->
+      <div id="drawerBackdrop" class="oam-modal-backdrop js-rg-close-drawer"></div>
 
-      <div id="addUserDrawer"
-           style="position:fixed;top:0;right:-500px;bottom:0;width:460px;background:var(--rg-card-bg);
-                  z-index:9999;box-shadow:-6px 0 28px rgba(0,0,0,0.13);overflow-y:auto;
-                  transition:right 0.26s cubic-bezier(0.4,0,0.2,1);display:none;flex-direction:column;">
+      <div id="addUserDrawer" class="oam-modal">
 
-        <div style="position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
-                    padding:18px 20px;border-bottom:1px solid var(--panel-border-color,#eee);background:var(--rg-card-bg);">
-          <div style="font-weight:700;font-size:1em;" id="auDrawerTitle">Add User</div>
-          <button type="button" class="js-rg-close-drawer"
-                  style="background:none;border:none;cursor:pointer;color:#999;font-size:1.2em;padding:6px;line-height:1;">&#10005;</button>
+        <div class="oam-modal__header">
+          <div class="oam-modal__title" id="auDrawerTitle">Add User</div>
+          <button type="button" class="oam-modal__close js-rg-close-drawer">&#10005;</button>
         </div>
 
-        <div style="padding:22px 20px 32px;">
+        <div class="oam-modal__body">
           <f:form name="addUserForm" method="post" action="addUser">
             <input type="hidden" id="auAction" name="action" value="existing"/>
 

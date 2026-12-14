@@ -11,7 +11,7 @@
 
       <l:app-bar title="Backup &amp; Restore"/>
 
-      <div style="padding: 16px 24px; max-width: 860px;">
+      <div style="max-width: 860px;">
 
         <!-- Status messages -->
         <j:if test="${request2.getParameter('imported') == '1'}">

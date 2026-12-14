@@ -26,12 +26,12 @@
       <div id="udxBootstrap" style="display:none;"
            data-global-admin="${userIsGlobalAdmin}"
            data-suggest-base="${rootURL}/manage/rotogate-management/suggestApprovers"
-           data-scope-items="${it.allScopeNamesJson}"></div>
+           data-scope-suggest-base="${rootURL}/manage/rotogate-management/suggestScopeItems"></div>
 
       <!-- Breadcrumb -->
       <l:app-bar title="${header != null ? header.sid : 'User'}"/>
 
-      <div style="padding:0 16px 60px;">
+      <div style="padding:0 0 60px;">
 
         <!-- Flash -->
         <j:if test="${request2.getParameter('saved') == 'true'}">
@@ -427,17 +427,19 @@
                     </div>
                     <div id="udxItemInput" style="display:none;margin-top:12px;">
                       <input id="udxScopeValue" type="hidden" value=""/>
+                      <!-- One hidden scope input per selected item is injected here (add mode). -->
+                      <span id="udxScopeInputs"></span>
                       <div style="display:flex;align-items:center;gap:8px;max-width:480px;">
                         <button type="button" id="udxScopeBtn" class="udx-scopebtn">
                           <span style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
                             <span id="udxScopeIcon" style="flex-shrink:0;display:inline-flex;"><l:icon src="symbol-folder plugin-ionicons-api" class="icon-sm"/></span>
-                            <span id="udxScopeLbl" class="udx-scopebtn__ph">Select a job or folder…</span>
+                            <span id="udxScopeLbl" class="udx-scopebtn__ph">Select jobs or folders…</span>
                           </span>
                           <l:icon src="symbol-chevron-down plugin-ionicons-api" class="icon-xs"/>
                         </button>
                         <button type="button" id="udxScopeClear" class="udx-scopeclear" title="Clear selection" style="display:none;">&#x2715;</button>
                       </div>
-                      <div class="udx-hint">Parent folders automatically receive Read access.</div>
+                      <div class="udx-hint">Grant the same role to several items at once. Parent folders automatically receive Read access.</div>
                     </div>
                     <input id="udxScopeGlobal" type="hidden" name="scope" value=""/>
                   </div>
@@ -530,7 +532,7 @@
                 <div class="udx-step__c">
                   <div class="udx-step__t">Expiry <span class="udx-opt">optional</span></div>
                   <div class="udx-step__d">Automatically revoke at the end of a chosen day.</div>
-                  <input type="date" name="expiresAt" id="udxExpiresAt" class="udx-date"/>
+                  <input type="date" name="expiresAt" id="udxExpiresAt" class="jenkins-input"/>
                   <div id="udxExpiryHint" class="udx-hint">No expiry - access stays until revoked.</div>
                 </div>
               </section>
@@ -563,7 +565,7 @@
                       <div class="udx-hint" style="margin-bottom:6px;">Minimum 2 required. All must approve. Enter email addresses or Jenkins usernames.</div>
                       <div id="udxApproverChips" class="udx-chipbox"></div>
                       <div style="position:relative;">
-                        <input type="text" id="udxApproverInput" class="udx-input" style="width:100%;box-sizing:border-box;"
+                        <input type="text" id="udxApproverInput" class="jenkins-input" style="width:100%;"
                                placeholder="Type email or username and press Enter…" autocomplete="off"/>
                         <div id="udxApproverDrop" class="udx-suggest-drop" style="display:none;"></div>
                       </div>
@@ -574,13 +576,13 @@
                       <div style="flex:1;min-width:120px;">
                         <div class="udx-fieldlabel">Max duration (h)</div>
                         <input type="number" name="maxDurationHours" id="udxMaxDuration"
-                               class="udx-input" style="width:100%;" value="4" min="1" max="168"/>
+                               class="jenkins-input" style="width:100%;" value="4" min="1" max="168"/>
                         <div class="udx-hint">Max hours a user can request.</div>
                       </div>
                       <div style="flex:1;min-width:120px;">
                         <div class="udx-fieldlabel">Approval timeout (h)</div>
                         <input type="number" name="approvalTimeoutHours" id="udxApprovalTimeout"
-                               class="udx-input" style="width:100%;" value="4" min="1" max="48"/>
+                               class="jenkins-input" style="width:100%;" value="4" min="1" max="48"/>
                         <div class="udx-hint">Hours before a pending request auto-denies.</div>
                       </div>
                     </div>

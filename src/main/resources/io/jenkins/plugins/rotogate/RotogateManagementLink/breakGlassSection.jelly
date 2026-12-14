@@ -53,7 +53,7 @@
                     ${device.enrolledAt.substring(0, 10)}
                   </td>
                   <td style="padding:10px 8px; text-align:right; vertical-align:middle; white-space:nowrap;">
-                    <button type="button" class="jenkins-button jenkins-button--small js-rg-remove-device"
+                    <button type="button" class="jenkins-button js-rg-remove-device"
                             style="margin:0;"
                             data-device-id="${device.id}"
                             data-device-name="${device.name}">Remove</button>

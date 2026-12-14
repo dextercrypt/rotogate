@@ -6,13 +6,12 @@
       <st:include page="sidepanel.jelly"/>
     </l:side-panel>
     <l:main-panel>
-      <st:adjunct includes="io.jenkins.plugins.rotogate.RotogateManagementLink.sessionsAssets"/>
       <st:adjunct includes="io.jenkins.plugins.rotogate.rg.rgPaginate"/>
       <st:adjunct includes="io.jenkins.plugins.rotogate.rg.rgConfirm"/>
 
       <l:app-bar title="Active Sessions"/>
 
-      <div style="padding: 16px 24px;">
+      <div>
 
         <j:if test="${request2.getParameter('revoked') == 'true'}">
           <div class="jenkins-alert jenkins-alert-success" style="margin-bottom: 16px;">
@@ -70,10 +69,9 @@
                     <td>
                       <span style="display:inline-flex;align-items:center;gap:4px;">
                         <span>${s.relativeLoginTime}</span>
-                        <span class="rg-info-wrap">
-                          <span class="rg-info-btn">i</span>
-                          <span class="rg-info-tip">${s.loginTime}</span>
-                        </span>
+                        <l:icon src="symbol-information-circle-outline plugin-ionicons-api"
+                                class="icon-sm jenkins-!-text-color-secondary"
+                                htmlTooltip="${s.loginTimeDisplay}"/>
                       </span>
                     </td>
                     <td style="font-family:monospace;font-size:0.88em;">${s.ip}</td>
@@ -88,7 +86,7 @@
                           <f:form method="post" action="revokeSession" name="revoke-${s.sessionId}">
                             <input type="hidden" name="sessionId" value="${s.sessionId}"/>
                             <button type="submit"
-                                    class="jenkins-button jenkins-button--danger jenkins-button--small"
+                                    class="jenkins-button jenkins-!-destructive-color"
                                     data-confirm="This will immediately log out ${s.userId}. They will need to log in again to access Jenkins."
                                     data-confirm-title="Revoke session">
                               Revoke

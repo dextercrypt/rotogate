@@ -38,14 +38,16 @@
         }
         .udx-drawer[aria-hidden="false"] .udx-drawer__scrim { opacity: 1; }
         .udx-drawer__panel {
-          position: absolute; top: 0; right: 0; height: 100%;
-          width: 560px; max-width: 94vw;
+          position: absolute; top: 50%; left: 50%;
+          transform: translate(-50%, -50%);
+          width: 560px; max-width: 94vw; max-height: 90vh;
           background: var(--udx-card); color: var(--text-color, var(--text-color));
-          box-shadow: -18px 0 50px rgba(0,0,0,0.22);
+          border-radius: 12px; overflow: hidden;
+          box-shadow: 0 18px 50px rgba(0,0,0,0.28);
           display: flex; flex-direction: column;
-          transform: translateX(102%); transition: transform 0.34s cubic-bezier(0.22,1,0.36,1);
+          opacity: 0; transition: opacity 0.2s ease;
         }
-        .udx-drawer[aria-hidden="false"] .udx-drawer__panel { transform: translateX(0); }
+        .udx-drawer[aria-hidden="false"] .udx-drawer__panel { opacity: 1; }
         /* Jenkins <f:form> wraps the panel content in an unstyled div; carry the flex
            column onto that wrapper so the body scrolls and the footer stays pinned on
            short viewports (otherwise the Grant/Cancel buttons fall below the fold). */
@@ -202,6 +204,7 @@
           display: inline-flex; align-items: center; gap: 5px; font-size: 0.75em; font-weight: 500;
           padding: 2px 5px 2px 9px; border-radius: 12px; background: var(--udx-card); color: var(--text-color, var(--text-color)); border: 1px solid var(--udx-accent-line);
         }
+        .udx-selchip__grp { color: var(--udx-muted); font-weight: 600; }
         .udx-selchip button { border: none; background: none; cursor: pointer; color: var(--udx-muted); font-size: 1em; line-height: 1; padding: 0 2px; }
         .udx-selchip button:hover { color: var(--error-color); }
         .udx-pickbox {
@@ -232,17 +235,7 @@
         .udx-perm__nm { font-size: 0.82em; font-weight: 500; line-height: 1.2; }
         .udx-perm__id { font-size: 0.67em; color: var(--udx-muted); font-family: var(--font-family-mono, monospace); line-height: 1.2; }
 
-        /* inputs reused inside drawer */
-        .udx-date {
-          padding: 8px 11px; border: 1.5px solid var(--udx-line); border-radius: 9px; font-size: 0.88em;
-          background: var(--udx-card); color: var(--text-color, var(--text-color));
-        }
-        .udx-date:focus { outline: none; border-color: var(--udx-accent); box-shadow: 0 0 0 3px var(--udx-accent-soft); }
-        .udx-input {
-          padding: 8px 11px; border: 1.5px solid var(--udx-line); border-radius: 9px; font-size: 0.88em;
-          background: var(--udx-card); color: var(--text-color, var(--text-color)); box-sizing: border-box;
-        }
-        .udx-input:focus { outline: none; border-color: var(--udx-accent); box-shadow: 0 0 0 3px var(--udx-accent-soft); }
+        /* Date/text/number inputs use the native .jenkins-input class (theme-aware). */
         .udx-jit { margin-top: 14px; padding: 14px 16px; background: var(--udx-accent-soft); border: 1px solid var(--udx-line); border-radius: 10px; }
         .udx-chipbox {
           display: flex; flex-wrap: wrap; gap: 4px; min-height: 32px; padding: 4px 6px;
@@ -285,3 +278,12 @@
           40%  { filter:blur(0); }
           100% { opacity:0; transform:translate(var(--genie-dx,0px),var(--genie-dy,0px)) scale(0.08); filter:blur(3px); }
         }
+
+/* Scope picker multi-select checkbox indicator */
+.udx-mcheck {
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
+  border: 1.5px solid var(--rg-card-border);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--rg-card-bg); transition: background 0.12s, border-color 0.12s;
+}
+.udx-mcheck--on { background: var(--blue); border-color: var(--blue); }

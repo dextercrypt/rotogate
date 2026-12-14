@@ -96,18 +96,9 @@
 .rg-status-banner__icon { flex-shrink: 0; }
 .rg-status-banner__body { flex: 1; }
 .rg-status-banner__sep { margin: 0 4px; opacity: 0.6; }
-.rg-status-banner__action {
-  flex-shrink: 0; font-size: 0.85em; font-weight: 600;
-  text-decoration: none; opacity: 0.8;
-  color: inherit; white-space: nowrap;
-}
-.rg-status-banner__action:hover { opacity: 1; }
-.rg-status-banner__close {
-  flex-shrink: 0; background: none; border: none; cursor: pointer;
-  padding: 2px 0 2px 8px; opacity: 0.45; color: inherit; line-height: 1;
-  display: flex; align-items: center;
-}
-.rg-status-banner__close:hover { opacity: 1; }
+/* Action and dismiss controls are native jenkins-buttons; this keeps them from
+   stretching in the flex row. */
+.rg-status-banner__close { flex-shrink: 0; }
 
 /* ── KPI row / cards ───────────────────────────────────────────────────────── */
 .rg-kpi-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
